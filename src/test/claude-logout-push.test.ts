@@ -5,7 +5,7 @@ const m = vi.hoisted(() => ({ api: vi.fn(), orden: [] as string[], unsubscribe: 
 vi.mock("@/lib/api/client", async (original) => ({ ...await original<typeof import("@/lib/api/client")>(), api: m.api, setSesion: vi.fn() }));
 vi.mock("@/lib/sin-conexion-sesion", () => ({ terminarCopia: vi.fn() }));
 
-import { logout } from "@/lib/api/auth";
+import { LIMITE_BAJA_PUSH_MS, logout } from "@/lib/api/auth";
 
 function conSuscripcion(sub: { endpoint: string; unsubscribe: () => Promise<boolean> } | null) {
   const reg = { active: {}, pushManager: { getSubscription: async () => sub } };
@@ -39,5 +39,19 @@ describe("cerrar sesión y notificaciones", () => {
     m.api.mockImplementation(async (path: string) => { m.orden.push(path); if (path.includes("baja")) throw new Error("sin red"); });
     await logout();
     expect(m.orden).toEqual(["unsubscribe", "/api/push/suscripciones/baja", "/api/auth/logout"]);
+  });
+
+  it("C-17: si la baja se cuelga (red mala), cierra la sesión a los 4 s", async () => {
+    vi.useFakeTimers();
+    try {
+      conSuscripcion({ endpoint: "https://fcm.googleapis.com/fcm/send/x", unsubscribe: () => new Promise<boolean>(() => {}) });
+      let listo = false;
+      const p = logout().then(() => { listo = true; });
+      await vi.advanceTimersByTimeAsync(LIMITE_BAJA_PUSH_MS - 100);
+      expect(listo).toBe(false);
+      await vi.advanceTimersByTimeAsync(200);
+      await p;
+      expect(m.orden).toEqual(["/api/auth/logout"]);
+    } finally { vi.useRealTimers(); }
   });
 });

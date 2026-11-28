@@ -266,3 +266,10 @@ Pendiente fuera de alcance: publicar y verificar con sesiones reales (el backend
 
 ## PIN de canje con candados (Claude, backend 0078, comité C-01 y decisión D-1 del propietario, 2026-11-28)
 - [x] Tus PINes: el servidor ya no entrega el PIN de canje en dos estados nuevos. `en_espera` (recuperó con un solo canal o cambió su PIN de acceso hace menos de 24 h): texto con la fecha y hora de `disponible_desde` y aviso de que el PIN sigue sirviendo en caja. `bloqueado`: se usan los textos de bloqueo y cambio obligatorio que ya existían, y la hora del bloqueo solo sale con ese estado (antes podía salir un bloqueo vencido). Tipo `PinCanjeConsultado` con `disponible_desde`. Prueba `claude-pin-canje-candados.test.tsx`.
+
+## Hallazgos bajos del comité en el frontend (Claude, ronda del 2026-11-27; orden aprobado por el propietario el 2026-11-28)
+- [x] C-07: textos rotos del reemplazo masivo del P46: "PIN de acceso actualizado" (antes "…actual (6 dígitos)izado"), "Guardar PIN de acceso nuevo" en Cuenta y en Recuperar, y "Recupera el acceso a tu cuenta".
+- [x] C-15: "Abrir en la Caja" vence a los 5 minutos (`src/lib/caja-abrir.ts` guarda `{ telefono, hasta }`); un valor viejo o dañado se descarta.
+- [x] C-17: cerrar sesión no espera más de 4 s la baja de las notificaciones (`LIMITE_BAJA_PUSH_MS` en `src/lib/api/auth.ts`).
+- [x] D-7 (backend 0079): `PromocionVigente` ya no trae `enviada_en`.
+- [x] Pruebas: `claude-comite-bajos.test.tsx`, `claude-logout-push.test.ts` (+1), p29 y p47 ajustadas.

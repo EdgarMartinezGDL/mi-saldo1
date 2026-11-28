@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { pedirAbrirEnCaja } from "@/lib/caja-abrir";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -107,7 +108,7 @@ describe("P29 barra y logo", () => {
   // Claude (2026-11-24, U-02): llegar desde "Abrir en la Caja" abre la ficha de ese cliente sin teclear el número.
   it("U-02 la Caja abre la ficha del cliente pedido desde Clientes", async () => {
     m.rol = "dueno"; m.buscar.mockResolvedValue({ encontrado: true, ...ficha });
-    sessionStorage.setItem("misaldo-caja-abrir", "5512345678");
+    pedirAbrirEnCaja("5512345678");
     pagina(CajaRoute);
     expect(await screen.findByRole("button", { name: /Acumular/ })).toBeInTheDocument();
     expect(m.buscar).toHaveBeenCalledWith("+525512345678");

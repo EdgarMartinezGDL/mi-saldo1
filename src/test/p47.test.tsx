@@ -24,7 +24,7 @@ vi.mock("sonner", () => ({ toast: { success: m.toastOk, error: m.toastErr } }));
 
 const promo = (id: string, negocio_id: string, extra: object = {}) => ({
   promocion_id: id, negocio_id, negocio: negocio_id === "uno" ? "Café" : "Otro", titulo: `Promo ${id}`, cuerpo: `Cuerpo ${id}`,
-  ruta: "/", vigente_hasta: "2026-11-29", enviada_en: "2026-11-22T18:00:00Z", ...extra,
+  ruta: "/", vigente_hasta: "2026-11-29", ...extra,
 });
 let qc: QueryClient;
 beforeEach(() => {

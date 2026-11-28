@@ -60,7 +60,6 @@ export interface PromocionVigente {
   ruta: string;
   /** "AAAA-MM-DD": último día en que se ve. */
   vigente_hasta: string;
-  enviada_en: string;
 }
 export const promocionesVigentes = () =>
   api<{ promociones: PromocionVigente[] }>("/api/cliente/promociones/vigentes");

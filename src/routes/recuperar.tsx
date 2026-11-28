@@ -120,7 +120,7 @@ function Recuperar() {
           <div className="grid size-11 place-items-center rounded-full bg-primary text-primary-foreground"><LifeBuoy className="size-5" /></div>
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Olvidé mi PIN de acceso</h1>
-            <p className="text-sm text-muted-foreground">Recupera el acceso to tu cuenta</p>
+            <p className="text-sm text-muted-foreground">Recupera el acceso a tu cuenta</p>
           </div>
         </div>
 
@@ -192,7 +192,7 @@ function Recuperar() {
             {errorPin && <p className="text-sm text-destructive">{errorPin}</p>}
             <Button type="submit" size="lg"
               disabled={ocupado || pin.length !== 6 || pin !== pin2 || !!errorPin || (canje.length > 0 && canje.length !== 4)}>
-              {ocupado ? "Guardando…" : "Guardar PIN de acceso (6 dígitos) de acceso nuevo (6 dígitos)"}
+              {ocupado ? "Guardando…" : "Guardar PIN de acceso nuevo"}
             </Button>
           </form>
         )}

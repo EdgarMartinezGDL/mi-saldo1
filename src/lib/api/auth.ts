@@ -58,12 +58,18 @@ export const cambiarContexto = (body: {
     return s;
   });
 
+export const LIMITE_BAJA_PUSH_MS = 4000;
+
 export async function logout() {
   terminarCopia();
   // Claude (H3 del comité, 2026-11-20): en un celular compartido, quien cierra
   // sesión deja de recibir sus notificaciones aquí. Se da de baja antes de
   // /auth/logout (la baja necesita la sesión); si falla, sigue el cierre.
-  await desactivarPush().catch(() => undefined);
+  // C-17 (comité, 2026-11-28): con red mala no se espera más de 4 s a la baja.
+  await Promise.race([
+    desactivarPush().catch(() => undefined),
+    new Promise<void>((listo) => setTimeout(listo, LIMITE_BAJA_PUSH_MS)),
+  ]);
   try {
     await api<void>("/api/auth/logout", { method: "POST" });
   } finally {

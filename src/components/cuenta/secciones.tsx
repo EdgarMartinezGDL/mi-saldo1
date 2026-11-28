@@ -117,7 +117,7 @@ export function MisDatos() {
     setOcupado(true);
     try {
       const r = await conTotp(() => cambiarPin(actual, nuevo));
-      toast.success("PIN de acceso actual (6 dígitos)izado", { description: r.sesiones_cerradas ? "Cerramos tu sesión en los otros dispositivos." : undefined });
+      toast.success("PIN de acceso actualizado", { description: r.sesiones_cerradas ? "Cerramos tu sesión en los otros dispositivos." : undefined });
       limpiar();
       setAbierto(null);
     } catch (e) {
@@ -181,7 +181,7 @@ export function MisDatos() {
           <label className="grid gap-2 font-medium">PIN de acceso nuevo (6 dígitos)<CampoPin inputMode="numeric" maxLength={6} value={nuevo} onChange={(e) => setNuevo(soloDigitos(e.target.value))} className={campoPin} /></label>
           <label className="grid gap-2 font-medium">Confirma el PIN de acceso nuevo (6 dígitos)<CampoPin inputMode="numeric" maxLength={6} value={repite} onChange={(e) => setRepite(soloDigitos(e.target.value))} className={campoPin} /></label>
           <Button size="lg" className="h-14 text-base" disabled={ocupado || actual.length < 4 || nuevo.length !== 6 || repite.length !== 6} onClick={() => void guardarPin()}>
-            {ocupado ? "Guardando…" : "Guardar PIN de acceso (6 dígitos) de acceso nuevo (6 dígitos)"}
+            {ocupado ? "Guardando…" : "Guardar PIN de acceso nuevo"}
           </Button>
         </div>
       )}
