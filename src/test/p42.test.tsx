@@ -103,6 +103,46 @@ describe("P42 Caja", () => {
   it("rechazo requiere confirmar y muestra alta normal", async () => { await caja(); fireEvent.click(screen.getByRole("button", { name: "Rechazar" })); expect(m.api).not.toHaveBeenCalledWith("/api/clientes/solicitudes-registro/sol-1", expect.anything()); fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Rechazar" })); await screen.findByText("Este teléfono aún no es cliente"); expect(m.api).toHaveBeenCalledWith("/api/clientes/solicitudes-registro/sol-1", { method: "DELETE" }); });
   it("sin solicitud conserva alta", async () => { dueno(); m.api.mockResolvedValue({ encontrado: false }); montar(<PasoBuscar inicial="5512345678" onAlta={m.alta} onEncontrado={vi.fn()} />); fireEvent.click(screen.getByRole("button", { name: /^Buscar/ })); await screen.findByText("Este teléfono aún no es cliente"); fireEvent.click(screen.getByRole("button", { name: /^Dar de alta/ })); expect(m.alta).toHaveBeenCalledWith("5512345678"); });
 });
+describe("Claude: QR-D2 varias solicitudes del mismo celular", () => {
+  const marta = { ...pendiente, solicitud_id: "sol-2", nombre: "Marta", apellido_paterno: "Ruiz", creada_en: "2026-11-19T21:30:00Z" };
+  const corregida = { ...pendiente, solicitud_id: "sol-3", creada_en: "2026-11-19T21:30:00Z" };
+  async function varias(lista: typeof pendiente[], nombres_distintos: boolean) {
+    m.api.mockImplementation(async (path: string) => {
+      if (path === "/api/clientes/busqueda") return { encontrado: false, solicitud_registro: lista[0], solicitudes_registro: lista, nombres_distintos };
+      if (path.endsWith("/aprobacion")) return alta;
+      return undefined;
+    });
+    dueno(); montar(<PasoBuscar inicial="5512345678" onAlta={m.alta} onEncontrado={vi.fn()} onAltaHecha={m.hecha} />);
+    fireEvent.click(screen.getByRole("button", { name: /^Buscar/ }));
+    await screen.findByText(`Hay ${lista.length} registros desde el QR con este número`);
+  }
+  it("nombres distintos: aviso, las dos fichas y aprueba la elegida", async () => {
+    await varias([marta, pendiente], true);
+    expect(screen.getByRole("alert")).toHaveTextContent("Se registraron nombres distintos con este número: confirma con una identificación.");
+    expect(screen.getByText("Marta Ruiz")).toBeInTheDocument(); expect(screen.getByText("Nora López")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Aprobar a Nora" }));
+    await waitFor(() => expect(m.hecha).toHaveBeenCalledWith("5512345678", alta));
+    expect(m.api).toHaveBeenCalledWith("/api/clientes/solicitudes-registro/sol-1/aprobacion", { method: "POST" });
+  });
+  it("mismo nombre: sin aviso y la hora distingue los botones", async () => {
+    await varias([corregida, pendiente], false);
+    expect(screen.queryByRole("alert")).toBeNull();
+    const botones = screen.getAllByRole("button", { name: /^Aprobar a Nora \(/ });
+    expect(botones).toHaveLength(2); expect(botones[0]?.textContent).not.toBe(botones[1]?.textContent);
+  });
+  it("Enter no aprueba ninguna", async () => {
+    await varias([marta, pendiente], true); fireEvent.keyDown(window, { key: "Enter" }); await act(async () => {});
+    expect(m.api.mock.calls.filter(([p]) => String(p).includes("/aprobacion"))).toHaveLength(0);
+  });
+  it("Rechazar todos pide confirmar y borra con una sola llamada", async () => {
+    await varias([marta, pendiente], true);
+    fireEvent.click(screen.getByRole("button", { name: "Rechazar todos" }));
+    const dialogo = screen.getByRole("alertdialog"); expect(dialogo).toHaveTextContent("¿Rechazar los 2 registros de este número?");
+    fireEvent.click(within(dialogo).getByRole("button", { name: "Rechazar" }));
+    await screen.findByText("Este teléfono aún no es cliente");
+    expect(m.api.mock.calls.filter(([, o]) => o?.method === "DELETE")).toEqual([["/api/clientes/solicitudes-registro/sol-2", { method: "DELETE" }]]);
+  });
+});
 describe("P42 QR y cartel", () => {
   async function abrir() { dueno(); montar(<BotonQrRegistro />); await waitFor(() => expect(m.api).toHaveBeenCalledWith("/api/registro/mi-codigo")); await act(async () => {}); fireEvent.click(screen.getByRole("button", { name: "Mostrar QR de registro" })); }
   it("copia enlace exacto y foco Tab permanece en capa", async () => { await abrir(); const enlace = `${location.origin}/registro#c=ABC123`; expect(screen.getByLabelText("Enlace de registro")).toHaveValue(enlace); fireEvent.keyDown(window, { key: "Tab" }); expect(screen.getByLabelText("Enlace de registro")).toHaveFocus(); fireEvent.keyDown(window, { key: "Tab" }); expect(screen.getByRole("button", { name: "Copiar enlace" })).toHaveFocus(); fireEvent.click(screen.getByRole("button", { name: "Copiar enlace" })); await screen.findByRole("button", { name: "¡Copiado!" }); expect(navigator.clipboard.writeText).toHaveBeenCalledWith(enlace); fireEvent.keyDown(window, { key: "Escape" }); });

@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { NumericKeypad } from "@/components/numeric-keypad";
 import { Button } from "@/components/ui/button";
 import { BotonQrRegistro, useEnlaceRegistro } from "@/components/qr-registro";
-import { aprobarSolicitudRegistro, buscarCliente, rechazarSolicitudRegistro, type ClienteCaja, type SolicitudRegistro } from "@/lib/api/caja";
+import { aprobarSolicitudRegistro, buscarCliente, rechazarSolicitudRegistro, solicitudesDe, type Busqueda, type ClienteCaja, type SolicitudRegistro } from "@/lib/api/caja";
+import { plural } from "@/lib/plural";
 import { ApiError, telefonoE164 } from "@/lib/api/client";
 import type { AltaRespuesta } from "./caja-extra";
 import { toast } from "sonner";
@@ -14,6 +15,8 @@ import { AtendidosRecientes } from "./atendidos-recientes";
 import { Tecla, useConMouse, useDigitos, useFocoCaja, useTecla } from "./teclado";
 
 const formato = (d: string) => [d.slice(0, 2), d.slice(2, 6), d.slice(6, 10)].filter(Boolean).join(" ");
+const hora = (iso: string) => new Date(iso).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+const nombreCompleto = (s: SolicitudRegistro) => [s.nombre, s.apellido_paterno, s.apellido_materno].filter(Boolean).join(" ");
 
 export function PasoBuscar({ inicial, onEncontrado, onAlta, onAltaHecha }: { inicial: string; onEncontrado: (tel: string, c: ClienteCaja) => void; onAlta: (tel: string) => void; onAltaHecha?: (tel: string, r: AltaRespuesta) => void }) {
   const conMouse = useConMouse();
@@ -21,7 +24,11 @@ export function PasoBuscar({ inicial, onEncontrado, onAlta, onAltaHecha }: { ini
   const { ejecutar, moneda } = useCaja();
   const [tel, setTel] = useState(inicial);
   const [noExiste, setNoExiste] = useState(false);
-  const [solicitud, setSolicitud] = useState<SolicitudRegistro | null>(null);
+  // Claude (QR-D2): todas las solicitudes vigentes del celular, la más reciente primero.
+  const [solicitudes, setSolicitudes] = useState<SolicitudRegistro[]>([]);
+  const [nombresDistintos, setNombresDistintos] = useState(false);
+  const limpiarSolicitudes = () => { setSolicitudes([]); setNombresDistintos(false); };
+  const mostrar = (r: Extract<Busqueda, { encontrado: false }>) => { setSolicitudes(solicitudesDe(r)); setNombresDistintos(!!r.nombres_distintos); setNoExiste(true); };
   const [rechazando, setRechazando] = useState(false);
   const bloqueo = useRef(false);
   const [ocupado, setOcupado] = useState(false);
@@ -38,7 +45,7 @@ export function PasoBuscar({ inicial, onEncontrado, onAlta, onAltaHecha }: { ini
     try {
       const r = await ejecutar(() => buscarCliente(telefonoE164(t)));
       if (r.encontrado) onEncontrado(t, r);
-      else { setSolicitud(r.solicitud_registro ?? null); setNoExiste(true); }
+      else mostrar(r);
     } catch (e) {
       avisarError(e, moneda);
     } finally {
@@ -46,26 +53,28 @@ export function PasoBuscar({ inicial, onEncontrado, onAlta, onAltaHecha }: { ini
     }
   };
 
-  const aprobar = async () => {
-    if (!solicitud || !onAltaHecha || bloqueo.current || ocupado) return;
+  const aprobar = async (solicitud: SolicitudRegistro) => {
+    if (!onAltaHecha || bloqueo.current || ocupado) return;
     bloqueo.current = true; setOcupado(true);
     try { const r = await ejecutar(() => aprobarSolicitudRegistro(solicitud.solicitud_id)); onAltaHecha(tel, r); }
     catch (e) {
       if (e instanceof ApiError && e.status === 404 && e.codigo === "solicitud_no_encontrada") {
         toast.info("La solicitud ya no existe (venció o ya se atendió)");
-        setSolicitud(null);
+        limpiarSolicitudes();
         try {
           const r = await ejecutar(() => buscarCliente(telefonoE164(tel)));
           if (r.encontrado) onEncontrado(tel, r);
-          else { setSolicitud(r.solicitud_registro ?? null); setNoExiste(true); }
+          else mostrar(r);
         } catch (err) { avisarError(err, moneda); }
       } else avisarError(e, moneda);
     } finally { bloqueo.current = false; setOcupado(false); }
   };
+  // Rechazar una borra todas las de ese celular (0077).
   const rechazar = async () => {
+    const solicitud = solicitudes[0];
     if (!solicitud || bloqueo.current || ocupado) return;
     bloqueo.current = true; setOcupado(true);
-    try { await ejecutar(() => rechazarSolicitudRegistro(solicitud.solicitud_id)); setSolicitud(null); setRechazando(false); }
+    try { await ejecutar(() => rechazarSolicitudRegistro(solicitud.solicitud_id)); limpiarSolicitudes(); setRechazando(false); }
     catch (e) { avisarError(e, moneda); }
     finally { bloqueo.current = false; setOcupado(false); }
   };
@@ -73,7 +82,7 @@ export function PasoBuscar({ inicial, onEncontrado, onAlta, onAltaHecha }: { ini
   const onKey = (k: string) => {
     if (ocupado || qrAbierto) return;
     setNoExiste(false);
-    setSolicitud(null);
+    limpiarSolicitudes();
     if (k === "borrar") setTel((p) => p.slice(0, -1));
     else if (k === "limpiar") setTel("");
     else setTel((p) => p.length < 10 ? p + k : p);
@@ -84,7 +93,7 @@ export function PasoBuscar({ inicial, onEncontrado, onAlta, onAltaHecha }: { ini
     if (e.key === "Enter" && tel.length === 10) {
       // QR-A5 (comité, 2026-11-20): una solicitud del QR solo se aprueba con el botón,
       // después de confirmar que es la persona que está en la caja.
-      if (solicitud) return true;
+      if (solicitudes.length) return true;
       if (noExiste) onAlta(tel); else void buscar();
       return true;
     }
@@ -107,20 +116,28 @@ export function PasoBuscar({ inicial, onEncontrado, onAlta, onAltaHecha }: { ini
         </Button>
       </div>
       {/* U-03: un toque vuelve a abrir la ficha de quien regresa en la jornada. */}
-      {!noExiste && <AtendidosRecientes deshabilitado={ocupado} onElegir={(d) => { setTel(d); setSolicitud(null); void buscar(d); }} />}
+      {!noExiste && <AtendidosRecientes deshabilitado={ocupado} onElegir={(d) => { setTel(d); limpiarSolicitudes(); void buscar(d); }} />}
       <BotonQrRegistro onAbiertoChange={setQrAbierto} />
       <BotonQrRegistro sinBoton abierto={qrCelular} onSolicitarCambio={(v) => { setQrCelular(v); if (!v) requestAnimationFrame(() => botonCelular.current?.focus({ preventScroll: true })); }} onAbiertoChange={setQrAbierto} />
       {noExiste && (
         <div ref={resultadoRef} className="rounded-2xl bg-card p-5 ring-1 ring-border">
-          {solicitud ? <>
-            <p className="text-lg font-semibold">Se registró desde el QR</p>
-            <p className="mt-3 break-words text-2xl font-bold">{[solicitud.nombre, solicitud.apellido_paterno, solicitud.apellido_materno].filter(Boolean).join(" ")}</p>
-            <p className="mt-2">Cumpleaños: {solicitud.nacimiento_dia} de {new Date(2000, solicitud.nacimiento_mes - 1, 1).toLocaleString("es-MX", { month: "long" })}</p>
-            <p className="break-words">Correo: {solicitud.correo_enmascarado}</p>
-            <p className="mt-1 text-sm text-muted-foreground">Vence: {new Date(solicitud.expira_en).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })}</p>
-            <p className="mt-4 font-semibold">¿Es la persona que tienes enfrente? Confirma su nombre antes de aprobar.</p>
-            <Button className="mt-3 min-h-14 h-auto w-full whitespace-normal py-3 text-lg" disabled={ocupado} onClick={() => void aprobar()}>Aprobar a {solicitud.nombre}</Button>
-            <Button variant="secondary" className="mt-3 min-h-12 w-full" disabled={ocupado} onClick={() => setRechazando(true)}>Rechazar</Button>
+          {solicitudes.length ? <>
+            <p className="text-lg font-semibold">{solicitudes.length === 1 ? "Se registró desde el QR" : `Hay ${plural(solicitudes.length, "registro", "registros")} desde el QR con este número`}</p>
+            {nombresDistintos && <p role="alert" className="mt-3 rounded-xl bg-warning/15 p-3 text-base font-semibold text-foreground">Se registraron nombres distintos con este número: confirma con una identificación.</p>}
+            <p className="mt-3 font-semibold">{solicitudes.length === 1 ? "¿Es la persona que tienes enfrente? Confirma su nombre antes de aprobar." : "¿Cuál es la persona que tienes enfrente? Confirma su nombre antes de aprobar."}</p>
+            <ul className="mt-3 flex flex-col gap-3">
+              {solicitudes.map((s) => (
+                <li key={s.solicitud_id} className={solicitudes.length > 1 ? "rounded-xl p-4 ring-1 ring-border" : undefined}>
+                  <p className="break-words text-2xl font-bold">{nombreCompleto(s)}</p>
+                  <p className="mt-2">Cumpleaños: {s.nacimiento_dia} de {new Date(2000, s.nacimiento_mes - 1, 1).toLocaleString("es-MX", { month: "long" })}</p>
+                  <p className="break-words">Correo: {s.correo_enmascarado}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{solicitudes.length > 1 && <>Se registró: {hora(s.creada_en)} · </>}Vence: {hora(s.expira_en)}</p>
+                  {/* Con el mismo nombre (corrigió sus datos), la hora distingue los botones. */}
+                  <Button className="mt-3 min-h-14 h-auto w-full whitespace-normal py-3 text-lg" disabled={ocupado} onClick={() => void aprobar(s)}>Aprobar a {s.nombre}{solicitudes.length > 1 && !nombresDistintos && ` (${hora(s.creada_en)})`}</Button>
+                </li>
+              ))}
+            </ul>
+            <Button variant="secondary" className="mt-3 min-h-12 w-full" disabled={ocupado} onClick={() => setRechazando(true)}>{solicitudes.length === 1 ? "Rechazar" : "Rechazar todos"}</Button>
             <Button variant="link" className="mt-2 min-h-11 w-full whitespace-normal" disabled={ocupado} onClick={() => onAlta(tel)}>Mejor capturarlo a mano</Button>
           </> : <><p className="text-lg font-semibold">Este teléfono aún no es cliente</p>
           <p className="mt-1 text-muted-foreground">Puedes darlo de alta ahora mismo.</p>
@@ -137,7 +154,7 @@ export function PasoBuscar({ inicial, onEncontrado, onAlta, onAltaHecha }: { ini
         </div>
       )}
       <AlertDialog open={rechazando} onOpenChange={(v) => { if (!ocupado) setRechazando(v); }}><AlertDialogContent>
-        <AlertDialogHeader><AlertDialogTitle>¿Rechazar el registro de {solicitud?.nombre}?</AlertDialogTitle><AlertDialogDescription>Se borrarán sus datos.</AlertDialogDescription></AlertDialogHeader>
+        <AlertDialogHeader><AlertDialogTitle>{solicitudes.length > 1 ? `¿Rechazar los ${solicitudes.length} registros de este número?` : `¿Rechazar el registro de ${solicitudes[0]?.nombre ?? ""}?`}</AlertDialogTitle><AlertDialogDescription>{solicitudes.length > 1 ? "Se borrarán los datos de todos." : "Se borrarán sus datos."}</AlertDialogDescription></AlertDialogHeader>
         <AlertDialogFooter><AlertDialogCancel disabled={ocupado}>Cancelar</AlertDialogCancel><AlertDialogAction disabled={ocupado} onClick={(e) => { e.preventDefault(); void rechazar(); }}>Rechazar</AlertDialogAction></AlertDialogFooter>
       </AlertDialogContent></AlertDialog>
     </div>

@@ -68,7 +68,9 @@ export interface SolicitudRegistro {
   solicitud_id: string; nombre: string; apellido_paterno: string; apellido_materno: string | null;
   nacimiento_dia: number; nacimiento_mes: number; correo_enmascarado: string; creada_en: string; expira_en: string;
 }
-export type Busqueda = { encontrado: false; solicitud_registro?: SolicitudRegistro } | ({ encontrado: true } & ClienteCaja);
+/** Claude (QR-D2, 0077): hasta 3 solicitudes del mismo celular, la más reciente primero; `solicitud_registro` es la primera. */
+export type Busqueda = { encontrado: false; solicitud_registro?: SolicitudRegistro; solicitudes_registro?: SolicitudRegistro[]; nombres_distintos?: boolean } | ({ encontrado: true } & ClienteCaja);
+export const solicitudesDe = (r: Busqueda): SolicitudRegistro[] => r.encontrado ? [] : r.solicitudes_registro?.length ? r.solicitudes_registro : r.solicitud_registro ? [r.solicitud_registro] : [];
 export const aprobarSolicitudRegistro = (id: string) => api<AltaRespuesta>(`/api/clientes/solicitudes-registro/${encodeURIComponent(id)}/aprobacion`, { method: "POST" });
 export const rechazarSolicitudRegistro = (id: string) => api<void>(`/api/clientes/solicitudes-registro/${encodeURIComponent(id)}`, { method: "DELETE" });
 
