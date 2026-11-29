@@ -439,8 +439,10 @@ export interface SolicitudesQrNegocio {
   solicitudes: SolicitudQrStaff[];
   siguiente: { despues_de: string; despues_id: string } | null;
 }
-export const negociosSolicitudesQr = () =>
-  api<{ tope: number; negocios: NegocioSolicitudesQr[] }>("/api/staff/registro/negocios?limite=50");
+// C-16 (backend 0080): paginada; `siguiente` es el desplazamiento de la página que sigue (null = no hay más).
+export const negociosSolicitudesQr = (desplazamiento = 0) =>
+  api<{ tope: number; total?: number; siguiente?: number | null; negocios: NegocioSolicitudesQr[] }>(
+    `/api/staff/registro/negocios${query({ limite: 50, ...(desplazamiento ? { desplazamiento } : {}) })}`);
 export const solicitudesQrNegocio = (negocioId: string, cursor?: { despues_de: string; despues_id: string } | null) =>
   api<SolicitudesQrNegocio>(`/api/staff/negocios/${encodeURIComponent(negocioId)}/solicitudes-registro${query({ limite: 50, ...(cursor ?? {}) })}`);
 export const limpiarSolicitudesQr = (negocioId: string, body: { ids: string[]; motivo: string } | { todas: true; creadas_desde?: string; motivo: string }) =>

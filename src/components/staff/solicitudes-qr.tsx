@@ -21,10 +21,23 @@ const MSG: Record<string, string> = {
 
 /** staff.md §8e (0072, QR-D3): negocios cuyo tope de 200 solicitudes por QR se está llenando. */
 export function PestanaSolicitudesQr() {
-  const [lista, setLista] = useState<{ tope: number; negocios: NegocioSolicitudesQr[] } | null>(null);
+  const [lista, setLista] = useState<{ tope: number; total?: number; siguiente?: number | null; negocios: NegocioSolicitudesQr[] } | null>(null);
+  const [cargandoMas, setCargandoMas] = useState(false);
   const [abierto, setAbierto] = useState<string | null>(null);
   const cargar = () => { negociosSolicitudesQr().then(setLista).catch((e) => errorStaff(e, MSG)); };
   useEffect(cargar, []);
+  // C-16: "Ver más" agrega la página siguiente (sin repetir negocios si la lista se movió).
+  const verMas = () => {
+    if (!lista?.siguiente || cargandoMas) return;
+    setCargandoMas(true);
+    negociosSolicitudesQr(lista.siguiente)
+      .then((r) => setLista((l) => l && {
+        ...r,
+        negocios: [...l.negocios, ...r.negocios.filter((n) => !l.negocios.some((x) => x.negocio_id === n.negocio_id))],
+      }))
+      .catch((e) => errorStaff(e, MSG))
+      .finally(() => setCargandoMas(false));
+  };
 
   if (abierto) return <DetalleSolicitudesQr negocioId={abierto} onVolver={() => { setAbierto(null); setLista(null); cargar(); }} />;
   if (!lista) return <Cargando />;
@@ -54,6 +67,11 @@ export function PestanaSolicitudesQr() {
             </li>
           ))}
         </ul>
+      )}
+      {lista.siguiente != null && (
+        <Button variant="secondary" className="min-h-12" disabled={cargandoMas} onClick={verMas}>
+          {cargandoMas ? "Cargando…" : `Ver más (${lista.negocios.length} de ${lista.total ?? "?"})`}
+        </Button>
       )}
     </div>
   );

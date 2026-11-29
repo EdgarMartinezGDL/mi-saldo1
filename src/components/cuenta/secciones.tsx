@@ -102,6 +102,9 @@ export function MisDatos() {
   const [repite, setRepite] = useState("");
   const [correo, setCorreo] = useState("");
   const [codigo, setCodigo] = useState("");
+  const [codigoActual, setCodigoActual] = useState("");
+  // D-4 (0080): con un correo confirmado, el cambio pide también el código que llegó a ese correo.
+  const [pideActual, setPideActual] = useState(false);
   const [esperandoCodigo, setEsperandoCodigo] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const refPin = useDesplazarAlAbrir(abierto === "pin", true);
@@ -109,7 +112,7 @@ export function MisDatos() {
   const correoSinConfirmar = !data?.correo ? data?.correo_sin_confirmar : null;
 
   const limpiar = () => {
-    setActual(""); setNuevo(""); setRepite(""); setCorreo(""); setCodigo(""); setEsperandoCodigo(false);
+    setActual(""); setNuevo(""); setRepite(""); setCorreo(""); setCodigo(""); setCodigoActual(""); setPideActual(false); setEsperandoCodigo(false);
   };
 
   const guardarPin = async () => {
@@ -130,9 +133,10 @@ export function MisDatos() {
   const pedirCodigo = async () => {
     setOcupado(true);
     try {
-      await conTotp(() => solicitarCorreo(actual, correo.trim()));
+      const r = await conTotp(() => solicitarCorreo(actual, correo.trim()));
+      setPideActual(r.requiere_codigo_actual === true); setCodigo(""); setCodigoActual("");
       setEsperandoCodigo(true);
-      toast.success("Te enviamos un código de 6 dígitos a tu correo nuevo.");
+      toast.success(r.requiere_codigo_actual ? "Te enviamos un código de 6 dígitos a cada correo: el nuevo y el actual." : "Te enviamos un código de 6 dígitos a tu correo nuevo.");
     } catch (e) {
       mostrar(e);
     } finally {
@@ -143,7 +147,7 @@ export function MisDatos() {
   const confirmar = async () => {
     setOcupado(true);
     try {
-      const r = await conTotp(() => confirmarCorreo(codigo));
+      const r = await conTotp(() => (pideActual ? confirmarCorreo(codigo, codigoActual) : confirmarCorreo(codigo)));
       queryClient.setQueryData(["perfil"], { ...data, correo: r.correo, correo_sin_confirmar: null });
       toast.success("Correo actualizado");
       limpiar();
@@ -198,9 +202,10 @@ export function MisDatos() {
             </>
           ) : (
             <>
-              <p className="text-sm text-muted-foreground">Escribe el código que llegó a {correo}.</p>
-              <label className="grid gap-2 font-medium">Código del correo<Input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={codigo} onChange={(e) => setCodigo(soloDigitos(e.target.value))} className={campoPin} /></label>
-              <Button size="lg" className="h-14 text-base" disabled={ocupado || codigo.length !== 6} onClick={() => void confirmar()}>
+              <p className="text-sm text-muted-foreground">{pideActual ? `Escribe los dos códigos: el que llegó a ${correo} y el que llegó a tu correo actual (${data?.correo ?? ""}).` : `Escribe el código que llegó a ${correo}.`}</p>
+              <label className="grid gap-2 font-medium">{pideActual ? "Código del correo nuevo" : "Código del correo"}<Input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={codigo} onChange={(e) => setCodigo(soloDigitos(e.target.value))} className={campoPin} /></label>
+              {pideActual && <label className="grid gap-2 font-medium">Código de tu correo actual<Input inputMode="numeric" autoComplete="off" maxLength={6} value={codigoActual} onChange={(e) => setCodigoActual(soloDigitos(e.target.value))} className={campoPin} /></label>}
+              <Button size="lg" className="h-14 text-base" disabled={ocupado || codigo.length !== 6 || (pideActual && codigoActual.length !== 6)} onClick={() => void confirmar()}>
                 {ocupado ? "Confirmando…" : "Confirmar correo"}
               </Button>
               <Button variant="ghost" onClick={() => setEsperandoCodigo(false)}>Pedir otro código</Button>
@@ -465,7 +470,7 @@ export function NotificacionesDispositivo() {
         {promo && !promo.acepta_promociones && (
           <p className="-mt-1 text-sm text-muted-foreground">Para recibirlo de este negocio, activa también Promociones aquí abajo.</p>
         )}
-              <p className="text-xs text-muted-foreground">Los avisos de seguridad (tu PIN de acceso (6 dígitos) y tus accesos) siempre llegan por WhatsApp y correo.</p>
+              <p className="text-xs text-muted-foreground">Los avisos de seguridad (tu PIN de acceso y tus accesos) siempre llegan por WhatsApp y correo.</p>
             </div>
           )}
       {estado !== "no_disponible" && <p className="mt-3 text-xs text-muted-foreground">Al cerrar sesión se desactivan en este dispositivo.</p>}

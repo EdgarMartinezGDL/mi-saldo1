@@ -273,3 +273,10 @@ Pendiente fuera de alcance: publicar y verificar con sesiones reales (el backend
 - [x] C-17: cerrar sesión no espera más de 4 s la baja de las notificaciones (`LIMITE_BAJA_PUSH_MS` en `src/lib/api/auth.ts`).
 - [x] D-7 (backend 0079): `PromocionVigente` ya no trae `enviada_en`.
 - [x] Pruebas: `claude-comite-bajos.test.tsx`, `claude-logout-push.test.ts` (+1), p29 y p47 ajustadas.
+
+## Paquete 4 del comité y decisiones D-2…D-8 (Claude, backend 0080; decisiones del propietario del 2026-11-28)
+- [x] D-4: cambiar un correo confirmado pide también el código que llega al correo actual (`requiere_codigo_actual`): Cuenta → Mis datos muestra "Código del correo nuevo" y "Código de tu correo actual".
+- [x] D-8: con 2FA activo, anular una entrega de cumpleaños (Caja) y guardar el beneficio (Negocio → Promociones) piden el código de la app: si el backend responde 403 `totp_requerido`, aparece el campo y se reintenta (`pideCodigoTotp` en `src/lib/api/cumpleanos.ts`).
+- [x] C-16: Staff → Registros QR con "Ver más (N de total)".
+- [x] Texto de los avisos de seguridad sin el "(6 dígitos)" anidado del P46.
+- [x] Pruebas: `claude-paquete4-correo.test.tsx`, `claude-paquete4-cumpleanos.test.tsx`, `claude-paquete4-staff.test.tsx`.

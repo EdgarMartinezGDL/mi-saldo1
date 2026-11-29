@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { ApiError } from "@/lib/api/client";
-import { configuracionCumpleanos, guardarConfiguracionCumpleanos, VIGENCIAS, type VigenciaCumpleanos } from "@/lib/api/cumpleanos";
+import { configuracionCumpleanos, guardarConfiguracionCumpleanos, pideCodigoTotp, VIGENCIAS, type VigenciaCumpleanos } from "@/lib/api/cumpleanos";
 import { cn } from "@/lib/utils";
 
 /**
@@ -24,6 +24,9 @@ export function BeneficioCumpleanos() {
   const [vigencia, setVigencia] = useState<VigenciaCumpleanos>("semana");
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // D-8 (0080): con 2FA activo, guardar pide el código de la app de verificación.
+  const [pideCodigo, setPideCodigo] = useState(false);
+  const [codigo, setCodigo] = useState("");
 
   useEffect(() => {
     if (!config.data) return;
@@ -36,10 +39,13 @@ export function BeneficioCumpleanos() {
     if (!valido) return setError("Escribe el beneficio (de 3 a 80 caracteres).");
     setOcupado(true); setError(null);
     try {
-      const r = await guardarConfiguracionCumpleanos({ activo, beneficio: beneficio.trim(), vigencia });
+      const r = await guardarConfiguracionCumpleanos({ activo, beneficio: beneficio.trim(), vigencia, ...(pideCodigo ? { codigo } : {}) });
       queryClient.setQueryData(["cumpleanos-config"], r);
+      setPideCodigo(false); setCodigo("");
       toast.success(r.activo ? "Listo: la Caja ya ofrece el beneficio de cumpleaños" : "Guardado: el beneficio está desactivado");
     } catch (e) {
+      if (pideCodigoTotp(e)) { setPideCodigo(true); setCodigo(""); setError("Escribe el código de 6 dígitos de tu app de verificación y vuelve a guardar."); return; }
+      setCodigo("");
       setError(e instanceof ApiError ? e.message : "No se pudo guardar. Intenta de nuevo.");
     } finally { setOcupado(false); }
   };
@@ -74,8 +80,13 @@ export function BeneficioCumpleanos() {
             </button>
           ))}
         </fieldset>
+        {pideCodigo && <div className="flex flex-col gap-2">
+          <Label htmlFor="codigo-cumple">Código de tu app de verificación</Label>
+          <Input id="codigo-cumple" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={codigo} disabled={ocupado}
+            onChange={(e) => setCodigo(e.target.value.replace(/\D/g, "").slice(0, 6))} className="h-14 text-center font-mono text-2xl tracking-[0.3em]" />
+        </div>}
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        <Button type="submit" className="min-h-12" disabled={ocupado}>{ocupado ? "Guardando…" : "Guardar"}</Button>
+        <Button type="submit" className="min-h-12" disabled={ocupado || (pideCodigo && codigo.length !== 6)}>{ocupado ? "Guardando…" : "Guardar"}</Button>
       </form>}
     </section>
   );

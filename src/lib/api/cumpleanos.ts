@@ -1,4 +1,4 @@
-import { api } from "./client";
+import { ApiError, api } from "./client";
 
 /** Claude (2026-11-20): beneficio de cumpleaños (backend 0061, docs/api/cumpleanos.md del repo misaldo). */
 export type VigenciaCumpleanos = "dia" | "semana" | "mes";
@@ -12,12 +12,15 @@ export type CumpleanosCaja = { negocio_cliente_id: string; cumpleanos_dia: numbe
 );
 
 export const configuracionCumpleanos = () => api<ConfiguracionCumpleanos>("/api/cumpleanos/configuracion");
-export const guardarConfiguracionCumpleanos = (body: { activo: boolean; beneficio: string; vigencia: VigenciaCumpleanos }) =>
+// D-8 (0080): con 2FA activo, el backend responde 403 `totp_requerido` y la pantalla pide el código.
+export const guardarConfiguracionCumpleanos = (body: { activo: boolean; beneficio: string; vigencia: VigenciaCumpleanos; codigo?: string }) =>
   api<ConfiguracionCumpleanos>("/api/cumpleanos/configuracion", { method: "PUT", body });
 export const entregarCumpleanos = (negocio_cliente_id: string) =>
   api<{ entrega_id: string; beneficio: string }>("/api/cumpleanos/entregas", { method: "POST", body: { negocio_cliente_id } });
-export const anularCumpleanos = (entregaId: string, motivo: string) =>
-  api<{ anulada: true }>(`/api/cumpleanos/entregas/${encodeURIComponent(entregaId)}/anulacion`, { method: "POST", body: { motivo } });
+export const anularCumpleanos = (entregaId: string, motivo: string, codigo?: string) =>
+  api<{ anulada: true }>(`/api/cumpleanos/entregas/${encodeURIComponent(entregaId)}/anulacion`, { method: "POST", body: { motivo, ...(codigo ? { codigo } : {}) } });
+/** D-8: el backend pide el código de la app de verificación (2FA activo). */
+export const pideCodigoTotp = (e: unknown) => e instanceof ApiError && e.status === 403 && e.codigo === "totp_requerido";
 
 export const VIGENCIAS: { valor: VigenciaCumpleanos; nombre: string; ayuda: string }[] = [
   { valor: "dia", nombre: "Solo el día", ayuda: "Únicamente el día de su cumpleaños." },

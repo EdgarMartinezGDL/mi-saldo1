@@ -15,10 +15,11 @@ export interface PerfilCompleto {
 export const miPerfil = () => api<PerfilCompleto>("/api/perfil");
 export const cambiarPin = (pin_actual: string, pin_nuevo: string) =>
   api<{ pin_actualizado: true; sesiones_cerradas: number }>("/api/perfil/pin", { method: "PUT", body: { pin_actual, pin_nuevo } });
+/** D-4 (0080): si ya tiene un correo confirmado, también llega un código a ese correo (`requiere_codigo_actual`). */
 export const solicitarCorreo = (pin: string, correo: string) =>
-  api<{ correo: string; expira_en: string; expira_en_seg: number }>("/api/perfil/correo/solicitud", { method: "POST", body: { pin, correo } });
-export const confirmarCorreo = (codigo: string) =>
-  api<{ correo: string }>("/api/perfil/correo/confirmacion", { method: "POST", body: { codigo } });
+  api<{ correo: string; expira_en: string; expira_en_seg: number; requiere_codigo_actual?: boolean }>("/api/perfil/correo/solicitud", { method: "POST", body: { pin, correo } });
+export const confirmarCorreo = (codigo: string, codigoActual?: string) =>
+  api<{ correo: string }>("/api/perfil/correo/confirmacion", { method: "POST", body: { codigo, ...(codigoActual ? { codigo_actual: codigoActual } : {}) } });
 
 export const estadoTotp = () => api<{ estado?: "sin_totp" | "pendiente" | "activo"; obligatorio?: boolean }>("/api/auth/totp");
 export const activarTotp = (pin: string) =>
