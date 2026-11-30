@@ -218,6 +218,10 @@ function Panel() {
             </div>
           )}
           <h2 className="text-lg font-semibold tracking-tight">{usaVentas ? "Ventas con saldo de la semana" : "Sellos de la semana"}</h2>
+          {/* Claude (barrido del 2026-11-29): sin movimientos, la gráfica vacía no se explicaba sola. */}
+          {serie.length > 0 && serie.every((d) => d.value === 0) && (
+            <p className="mt-2 text-sm text-muted-foreground">{usaVentas ? "Aún no hay ventas con saldo esta semana." : "Aún no se entregan sellos esta semana."}</p>
+          )}
           <div className="mt-5 flex h-48 items-end gap-2">
             {serie.map((d) => (
               <div key={d.fecha} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2">

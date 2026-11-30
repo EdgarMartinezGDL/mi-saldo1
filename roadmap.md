@@ -325,3 +325,11 @@ Pendiente fuera de alcance: publicar y verificar con sesiones reales (el backend
 - [x] D: Solicitudes de alta, "El titular dijo que no es él" con `text-destructive` (antes rojo fijo, contraste bajo).
 - [x] Más pruebas: Staff (Ajustar, Alertas, Auditoría), baja del cliente, empleados, solicitudes de alta; claude-caja-canje espera la confirmación (intermitente con carga).
 - [x] Solicitudes por confirmar del titular (PIN, 401, "No soy yo") y cashback del dueño (porcentaje → factor, meses × 30), enlace de confirmar alta y "Olvidé mi PIN de acceso" (dos canales, PIN simple, tiempo vencido). Suite 1167/1167.
+
+## Panel sin ventas en la semana (Claude, aprobado por el propietario el 2026-11-29; publicado el 2026-12-08, después de la respuesta del comité)
+- [x] Panel → gráfica de la semana: si todos los días están en cero, debajo del título dice "Aún no hay ventas con saldo esta semana." (o "Aún no se entregan sellos esta semana." en la vista de sellos). Sale del barrido de accesibilidad del 2026-11-29 (`docs/informes/accesibilidad-2026-11-29.md` del backend). Prueba: `claude-u09.test.tsx` (+2).
+
+## Correcciones del careo del comité (Claude, 2026-12-08; aprobadas por el propietario el 2026-12-07)
+- [x] `aCentavos` rechaza más de 2 decimales ("1.999" ya no se redondea a $2.00 sin avisar; el botón queda desactivado). Prueba: `claude-montos-coma`.
+- [x] B-14 en las 2 pantallas con dinero: Staff → detalle del negocio (registrar pago) y detalle de una reclamación (aprobar) descartan la respuesta del detalle anterior que llega tarde, también su error. Prueba: `claude-b14-dinero-carrera` (3; fallan sin el cambio).
+- [x] p15 estable: esperas de 5 s (solo la prueba).
