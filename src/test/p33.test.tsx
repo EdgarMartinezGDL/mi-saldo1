@@ -111,7 +111,14 @@ describe("P33 guarda y rutas", () => {
     expect(m.staff).not.toHaveBeenCalled();
     expect(m.navigate).not.toHaveBeenCalled();
   });
-  it.each(["/bienvenida", "/activar", "/invitacion", "/confirmar-alta", "/baja"])("admin oculta %s", (path) => {
+  it("admin muestra /invitacion: ahí llegan los enlaces de invitación de Staff", () => {
+    vi.mocked(sitio.sitioActual).mockReturnValue("admin");
+    m.pathname = "/invitacion"; m.auth = { estado: "anonimo", sesion: null };
+    montar(<GuardaSitio><p>Invitación</p></GuardaSitio>);
+    expect(screen.getByText("Invitación")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "404" })).toBeNull();
+  });
+  it.each(["/bienvenida", "/activar", "/confirmar-alta", "/baja"])("admin oculta %s", (path) => {
     vi.mocked(sitio.sitioActual).mockReturnValue("admin");
     m.pathname = path; m.auth = { estado: "anonimo", sesion: null };
     montar(<GuardaSitio><p>Página de clientes</p></GuardaSitio>);

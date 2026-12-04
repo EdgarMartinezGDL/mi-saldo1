@@ -20,7 +20,8 @@ export function AvisoSitio({ sitio, onEntendido }: { sitio: TipoSitio; onEntendi
   );
 }
 
-const PUBLICAS_CLIENTE = new Set(["/registro", "/bienvenida", "/activar", "/invitacion", "/confirmar-alta", "/baja"]);
+// /invitacion no va aquí: los enlaces de invitación de Staff llegan a admin. (2026-12-03).
+const PUBLICAS_CLIENTE = new Set(["/registro", "/bienvenida", "/activar", "/confirmar-alta", "/baja"]);
 
 /** Client-only presentation boundary: never replaces the server's authorization. */
 export function GuardaSitio({ children }: { children: ReactNode }) {

@@ -284,3 +284,7 @@ Pendiente fuera de alcance: publicar y verificar con sesiones reales (el backend
 ## QR-D2: varias solicitudes del QR con el mismo celular (Claude, backend 0077; opción B + C aprobada por el propietario el 2026-11-27)
 - [x] Caja → Buscar (`src/components/caja/paso-buscar.tsx`): si la búsqueda trae `solicitudes_registro` (hasta 3, la más reciente primero), se muestran todas, cada una con nombre en grande, cumpleaños, correo enmascarado, hora de registro y vencimiento, y su botón "Aprobar a {nombre}" (con la hora si todas traen el mismo nombre). Con `nombres_distintos`, el aviso "Se registraron nombres distintos con este número: confirma con una identificación". "Rechazar todos" pide confirmar y borra todas con una sola llamada. Con una sola solicitud, la tarjeta es la de siempre; sin `solicitudes_registro`, se usa `solicitud_registro` (`solicitudesDe` en `src/lib/api/caja.ts`). Enter sigue sin aprobar (QR-A5).
 - [x] Prueba: p42 (+4).
+
+## Invitaciones de Staff en admin. (Claude, panel de Staff aislado del backend; aprobado por el propietario el 2026-12-03)
+- [x] `src/components/guarda-sitio.tsx`: `/invitacion` ya no se oculta en `admin.` (antes P33 la mostraba como 404). Con `STAFF_SOLO_ADMIN=si`, los enlaces de invitación de Staff llegan a `admin.<dominio>/invitacion` y el login de Staff solo funciona ahí; las invitaciones de dueños y empleados siguen en el sitio público.
+- [x] Prueba: p33 (+1, "admin muestra /invitacion").
