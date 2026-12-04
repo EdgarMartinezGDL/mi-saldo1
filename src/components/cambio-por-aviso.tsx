@@ -1,24 +1,16 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/components/auth-provider";
 import { useMiSaldo } from "@/components/misaldo-provider";
-import { etiquetaContexto } from "@/components/mis-negocios";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { cambiarContexto, contextos, type ContextoDisponible } from "@/lib/api/auth";
+import { etiquetaContexto } from "@/lib/etiqueta-contexto";
+import { cambiarContexto, contextos } from "@/lib/api/auth";
 import { leerNegocioAviso, quitarNegocioAviso } from "@/lib/negocio-aviso";
+import type { Pendiente } from "@/components/cambio-por-aviso-dialogo";
 
-type Pendiente = { destino: ContextoDisponible; ruta: string; actual: string };
+// Claude (R-3, 2026-12-04): el diálogo (Radix) se carga solo si hace falta preguntar.
+const DialogoCambio = lazy(() => import("@/components/cambio-por-aviso-dialogo"));
 
 /** Switches to the client profile of the business that sent a push notice (?negocio=). */
 export function CambioPorAviso({ children }: { children: ReactNode }) {
@@ -88,30 +80,19 @@ export function CambioPorAviso({ children }: { children: ReactNode }) {
     <>
       {children}
       {pendiente && (
-        <AlertDialog open onOpenChange={(v) => !v && setPendiente(null)}>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Promoción de {pendiente.destino.nombre_comercial}</AlertDialogTitle>
-              <AlertDialogDescription>
-                Para verla hay que cambiar a tu perfil de cliente de ese negocio. Para volver a {pendiente.actual} te podemos pedir tu PIN.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Quedarme aquí</AlertDialogCancel>
-              <AlertDialogAction
-                onClick={() => {
-                  const p = pendiente;
-                  setPendiente(null);
-                  void cambiar(p.destino.negocio_id as string)
-                    .then(() => navigate({ to: p.ruta, replace: true }))
-                    .catch(() => {});
-                }}
-              >
-                Ver la promoción
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        <Suspense fallback={null}>
+          <DialogoCambio
+            pendiente={pendiente}
+            onCerrar={() => setPendiente(null)}
+            onVer={() => {
+              const p = pendiente;
+              setPendiente(null);
+              void cambiar(p.destino.negocio_id as string)
+                .then(() => navigate({ to: p.ruta, replace: true }))
+                .catch(() => {});
+            }}
+          />
+        </Suspense>
       )}
     </>
   );

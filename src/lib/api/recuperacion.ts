@@ -2,7 +2,7 @@
 import { api, setSesion, type Sesion } from "./client";
 import type { RespuestaLogin } from "./auth";
 import { terminarCopia } from "@/lib/sin-conexion-sesion";
-import { sincronizarPush } from "@/lib/push-dispositivo";
+import { sincronizarPush } from "@/lib/push-perezoso";
 
 export type Canal = "whatsapp" | "correo";
 

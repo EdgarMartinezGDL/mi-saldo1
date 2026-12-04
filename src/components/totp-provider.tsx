@@ -1,10 +1,8 @@
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
-import { ShieldCheck } from "lucide-react";
+import { createContext, lazy, Suspense, useCallback, useContext, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { api, ApiError } from "@/lib/api/client";
+
+const DialogoTotp = lazy(() => import("@/components/totp-dialogo"));
 
 type ConTotp = <T>(fn: () => Promise<T>) => Promise<T>;
 const Ctx = createContext<ConTotp>((fn) => fn());
@@ -17,6 +15,7 @@ export function TotpProvider({ children }: { children: ReactNode }) {
   const [abierto, setAbierto] = useState(false);
   const [codigo, setCodigo] = useState("");
   const [enviando, setEnviando] = useState(false);
+  const [cargado, setCargado] = useState(false);
   const pendiente = useRef<{ ok: () => void; cancelar: () => void } | null>(null);
 
   const conTotp = useCallback<ConTotp>(async (fn) => {
@@ -27,6 +26,7 @@ export function TotpProvider({ children }: { children: ReactNode }) {
       await new Promise<void>((ok, rej) => {
         pendiente.current = { ok, cancelar: () => rej(new ApiError(403, { codigo: "totp_cancelado" })) };
         setCodigo("");
+        setCargado(true);
         setAbierto(true);
       });
       return fn();
@@ -51,36 +51,23 @@ export function TotpProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={conTotp}>
       {children}
-      <Dialog
-        open={abierto}
-        onOpenChange={(o) => {
-          if (!o) {
-            pendiente.current?.cancelar();
-            pendiente.current = null;
-          }
-          setAbierto(o);
-        }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <ShieldCheck className="size-5 text-primary-texto" /> Confirma con tu app autenticadora
-            </DialogTitle>
-            <DialogDescription>Escribe el código de 6 dígitos de tu app o un código de respaldo.</DialogDescription>
-          </DialogHeader>
-          <Input
-            autoFocus
-            className="h-12 text-center font-mono text-xl tracking-[0.3em]"
-            placeholder="000000"
-            value={codigo}
-            onChange={(e) => setCodigo(e.target.value.slice(0, 20))}
-            onKeyDown={(e) => e.key === "Enter" && codigo && void confirmar()}
+      {/* Claude (R-3, 2026-12-04): el diálogo (Radix) se carga la primera vez que hace falta. */}
+      {cargado && (
+        <Suspense fallback={null}>
+          <DialogoTotp
+            abierto={abierto}
+            codigo={codigo}
+            enviando={enviando}
+            onCodigo={setCodigo}
+            onConfirmar={() => void confirmar()}
+            onCerrar={() => {
+              pendiente.current?.cancelar();
+              pendiente.current = null;
+              setAbierto(false);
+            }}
           />
-          <Button size="lg" disabled={!codigo || enviando} onClick={() => void confirmar()}>
-            {enviando ? "Confirmando…" : "Confirmar y continuar"}
-          </Button>
-        </DialogContent>
-      </Dialog>
+        </Suspense>
+      )}
     </Ctx.Provider>
   );
 }

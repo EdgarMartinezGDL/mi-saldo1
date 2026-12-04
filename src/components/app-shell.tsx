@@ -74,17 +74,7 @@ const PADRE: Record<string, string> = {
   "/negocio/reportes": "/negocio",
 };
 
-/** Fixed home per role; independent of the menu order (Caja sits in the middle). */
-const HOME: Record<Role, string> = {
-  cliente: "/",
-  empleado: "/caja",
-  dueno: "/panel",
-  staff: "/staff",
-};
-
-export function roleHome(role: Role) {
-  return HOME[role] ?? "/";
-}
+export { roleHome } from "@/lib/rol-inicio";
 
 /** Shortcut to /validaciones with a pending counter; shown for any signed-in profile. */
 function AccesoValidaciones() {

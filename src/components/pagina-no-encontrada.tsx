@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useAuth } from "@/components/auth-provider";
-import { roleHome } from "@/components/app-shell";
+import { roleHome } from "@/lib/rol-inicio";
 import { Button } from "@/components/ui/button";
 import { MarcaMiSaldo } from "@/components/marca";
 

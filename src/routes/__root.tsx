@@ -16,7 +16,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { MiSaldoProvider } from "@/components/misaldo-provider";
 import { AuthProvider, useAuth } from "@/components/auth-provider";
 import { TotpProvider } from "@/components/totp-provider";
-import { roleHome } from "@/components/app-shell";
+import { roleHome } from "@/lib/rol-inicio";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { TecladoVisible } from "@/lib/teclado-visible";

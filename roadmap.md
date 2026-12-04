@@ -288,3 +288,9 @@ Pendiente fuera de alcance: publicar y verificar con sesiones reales (el backend
 ## Invitaciones de Staff en admin. (Claude, panel de Staff aislado del backend; aprobado por el propietario el 2026-12-03)
 - [x] `src/components/guarda-sitio.tsx`: `/invitacion` ya no se oculta en `admin.` (antes P33 la mostraba como 404). Con `STAFF_SOLO_ADMIN=si`, los enlaces de invitación de Staff llegan a `admin.<dominio>/invitacion` y el login de Staff solo funciona ahí; las invitaciones de dueños y empleados siguen en el sitio público.
 - [x] Prueba: p33 (+1, "admin muestra /invitacion").
+
+## R-3: menos código en cada visita (Claude; aprobado por el propietario el 2026-12-03, `docs/informes/rendimiento-carga-2026-12-03.md` del backend)
+- [x] La raíz y la definición de las rutas (lo que se carga en cada visita, también en `/login`) ya no importan el menú completo, el selector de negocios, los diálogos de Radix, el asistente, el enrolamiento de TOTP ni push. Módulos ligeros nuevos: `src/lib/rol-inicio.ts` (`roleHome`), `src/lib/busqueda-asistente.ts` (`validarBusquedaAsistente`, para `validateSearch`), `src/lib/etiqueta-contexto.ts` (`etiquetaContexto`, `ROL_TEXTO`) y `src/lib/push-perezoso.ts` (mismas `sincronizarPush`/`desactivarPush`, con `import()`). Los módulos originales los reexportan: nada cambia para quien los importe desde ahí.
+- [x] Diálogos que se cargan la primera vez que hacen falta (`React.lazy`): el de TOTP (`src/components/totp-dialogo.tsx`), el de CambioPorAviso (`src/components/cambio-por-aviso-dialogo.tsx`) y el enrolamiento de TOTP dentro de ContinuarSesion.
+- [x] Regla para cambios futuros: lo que importen `__root.tsx`, sus proveedores y las opciones de las rutas (`validateSearch`, `head`…) se carga en cada visita; ahí solo van módulos ligeros. La prueba `claude-r3-carga.test.tsx` lo vigila.
+- [x] Prueba: `claude-r3-carga.test.tsx`.

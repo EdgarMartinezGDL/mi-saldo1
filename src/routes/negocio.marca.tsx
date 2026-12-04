@@ -1,4 +1,5 @@
-import { useInvalidarAsistente, validarBusquedaAsistente } from "@/components/negocio/asistente";
+import { useInvalidarAsistente } from "@/components/negocio/asistente";
+import { validarBusquedaAsistente } from "@/lib/busqueda-asistente";
 import { createFileRoute } from "@tanstack/react-router";
 import { Moon, Palette, RotateCcw, Sun } from "lucide-react";
 import { useRef, useState } from "react";

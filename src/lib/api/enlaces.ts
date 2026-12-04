@@ -1,6 +1,6 @@
 import { api, setSesion } from "./client";
 import type { RespuestaLogin } from "./auth";
-import { sincronizarPush } from "@/lib/push-dispositivo";
+import { sincronizarPush } from "@/lib/push-perezoso";
 
 /** Treat an embedded `sesion` exactly like the login response. */
 function guardar<T extends { sesion?: RespuestaLogin }>(r: T) {

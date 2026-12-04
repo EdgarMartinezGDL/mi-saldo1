@@ -1,4 +1,5 @@
-import { useInvalidarAsistente, validarBusquedaAsistente } from "@/components/negocio/asistente";
+import { useInvalidarAsistente } from "@/components/negocio/asistente";
+import { validarBusquedaAsistente } from "@/lib/busqueda-asistente";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Gift } from "lucide-react";

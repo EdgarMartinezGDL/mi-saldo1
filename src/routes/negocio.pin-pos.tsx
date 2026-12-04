@@ -1,6 +1,7 @@
 import { CampoPin } from "@/components/campo-pin";
 import { textoIntentos } from "@/lib/plural";
-import { useInvalidarAsistente, validarBusquedaAsistente } from "@/components/negocio/asistente";
+import { useInvalidarAsistente } from "@/components/negocio/asistente";
+import { validarBusquedaAsistente } from "@/lib/busqueda-asistente";
 import { createFileRoute } from "@tanstack/react-router";
 import { Lock } from "lucide-react";
 import { useState } from "react";

@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiError, setSesion, type Sesion } from "@/lib/api/client";
 import { confirmarEnrolamiento, iniciarEnrolamiento } from "@/lib/api/recuperacion";
-import { sincronizarPush } from "@/lib/push-dispositivo";
+import { sincronizarPush } from "@/lib/push-perezoso";
 
 /** Mandatory Staff authenticator enrolment during sign-in (requiere_enrolamiento_totp). */
 export function EnrolamientoTotp({ token, onReiniciar }: { token: string; onReiniciar: (m: string) => void }) {

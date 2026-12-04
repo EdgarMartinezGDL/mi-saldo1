@@ -15,8 +15,7 @@ export const PASOS_ASISTENTE = {
 } as const;
 
 export const pasosVisibles = (datos: Asistente) => datos.pasos.filter((p) => p.paso !== "referidos" || p.disponible);
-export const validarBusquedaAsistente = (search: Record<string, unknown>): { asistente?: 1 } =>
-  search["asistente"] === "1" || search["asistente"] === 1 ? { asistente: 1 } : {};
+export { validarBusquedaAsistente } from "@/lib/busqueda-asistente";
 
 export function useAsistente() {
   return useQuery({ queryKey: ["asistente"], queryFn: async () => {

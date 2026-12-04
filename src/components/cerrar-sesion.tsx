@@ -13,7 +13,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { logout } from "@/lib/api/auth";
-import { desactivarPush } from "@/lib/push-dispositivo";
+import { desactivarPush } from "@/lib/push-perezoso";
 
 /** Single shared sign-out confirmation used by Ajustes and the desktop sidebar. */
 export function useCerrarSesion(): { pedirConfirmacion: () => void; dialogo: ReactNode } {

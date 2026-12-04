@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
-import { roleHome } from "@/components/app-shell";
+import { roleHome } from "@/lib/rol-inicio";
 import { useAuth } from "@/components/auth-provider";
 import { TarjetaEnlace } from "@/components/enlace-ui";
 import { MarcaMiSaldo } from "@/components/marca";

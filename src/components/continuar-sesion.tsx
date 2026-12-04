@@ -1,8 +1,7 @@
 import { textoIntentos } from "@/lib/plural";
 import { useNavigate } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent } from "react";
-import { roleHome } from "@/components/app-shell";
-import { EnrolamientoTotp } from "@/components/enrolamiento-totp";
+import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
+import { roleHome } from "@/lib/rol-inicio";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,6 +9,10 @@ import { elegirContexto, validarTotp, type RespuestaLogin } from "@/lib/api/auth
 import { ApiError } from "@/lib/api/client";
 import { rolPermitido, sitioActual } from "@/lib/sitio";
 import { AvisoSitio } from "@/components/guarda-sitio";
+
+// Claude (R-3, 2026-12-04): el enrolamiento de TOTP (solo Staff, trae el lector de QR)
+// se carga cuando se necesita, no en cada visita a /login.
+const EnrolamientoTotp = lazy(() => import("@/components/enrolamiento-totp").then((m) => ({ default: m.EnrolamientoTotp })));
 
 const ROL_LABEL = { cliente: "cliente", empleado: "cajero", dueno: "dueño", staff: "Staff Mi Saldo Vip" } as const;
 
@@ -79,7 +82,11 @@ export function ContinuarSesion({
   if (actual.estado === "autenticado") return <p className="text-center text-muted-foreground">Entrando…</p>;
 
   if (actual.estado === "requiere_enrolamiento_totp") {
-    return <EnrolamientoTotp token={actual.token_enrolamiento} onReiniciar={onReiniciar} />;
+    return (
+      <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Cargando…</p>}>
+        <EnrolamientoTotp token={actual.token_enrolamiento} onReiniciar={onReiniciar} />
+      </Suspense>
+    );
   }
 
   if (actual.estado === "seleccionar_contexto") {

@@ -1,5 +1,6 @@
 import { BarraAsistente } from "@/components/negocio/barra-asistente";
-import { useInvalidarAsistente, validarBusquedaAsistente } from "@/components/negocio/asistente";
+import { useInvalidarAsistente } from "@/components/negocio/asistente";
+import { validarBusquedaAsistente } from "@/lib/busqueda-asistente";
 import { createFileRoute } from "@tanstack/react-router";
 import { Plus, Users } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";

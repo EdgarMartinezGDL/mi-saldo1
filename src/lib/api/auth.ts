@@ -1,6 +1,6 @@
 import { api, setSesion, type Contexto, type Rol, type Sesion } from "./client";
 import { terminarCopia } from "@/lib/sin-conexion-sesion";
-import { desactivarPush, sincronizarPush } from "@/lib/push-dispositivo";
+import { desactivarPush, sincronizarPush } from "@/lib/push-perezoso";
 
 export type RespuestaLogin =
   | ({ estado: "autenticado" } & Sesion)
