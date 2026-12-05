@@ -123,7 +123,7 @@ describe("P46 cambio de canje", () => {
     montar(); cambiar("9752"); const boton = screen.getByRole("button", { name: "Guardar PIN de canje" }); expect(boton).toBeDisabled();
     fireEvent.change(screen.getByLabelText("Confirma tu PIN de canje nuevo (4 dígitos)", { exact: true }), { target: { value: "9753" } }); fireEvent.click(boton);
     await waitFor(() => expect(m.api).toHaveBeenCalledWith("/api/perfil/codigos", { method: "PUT", body: { pin: "582739", codigo_canje: "9753" } }));
-    expect(screen.queryByRole("alertdialog")).toBeNull();
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
   });
   it("muestra error codigo_trivial sin cambiar el PIN", async () => {
     m.api.mockRejectedValue(new ApiError(422, { codigo: "codigo_trivial" })); montar(); cambiar(); fireEvent.click(screen.getByRole("button", { name: "Guardar PIN de canje" }));
