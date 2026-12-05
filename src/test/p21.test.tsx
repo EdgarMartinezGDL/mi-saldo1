@@ -5,6 +5,7 @@ import { SeccionMembresia } from "@/components/membresia";
 import { Domiciliado } from "@/components/domiciliado";
 import { Route } from "@/routes/membresia.domiciliado";
 import { ApiError } from "@/lib/api/client";
+import { hoyLocal } from "@/lib/fecha-local";
 import { intervaloSuscripcion, marcaTarjeta, type MetodosMembresia, type SuscripcionMembresia } from "@/lib/api/pagos";
 
 const m = vi.hoisted(() => ({ metodos: vi.fn(), datos: vi.fn(), membresia: vi.fn(), crear: vi.fn(), consultar: vi.fn(), domiciliar: vi.fn(), verificar: vi.fn(), cancelar: vi.fn(), reanudar: vi.fn(), conTotp: vi.fn(), resultado: "ok" }));
@@ -143,6 +144,26 @@ describe("P21 regreso y consulta periódica", () => {
     expect(m.verificar).toHaveBeenCalledTimes(1); expect(m.consultar).toHaveBeenCalledTimes(1);
     expect(screen.getByText(/El primer cargo de \$299.00 MXN será el/)).toBeInTheDocument();
     vi.useRealTimers();
+  });
+  it("hoyLocal da la fecha de la zona, no la UTC (Claude, 2026-12-04)", () => {
+    const noche = new Date("2026-12-05T01:00:00Z"); // 19:00 del 4-dic en Ciudad de México
+    expect(hoyLocal("America/Mexico_City", noche)).toBe("2026-12-04");
+    expect(hoyLocal("UTC", noche)).toBe("2026-12-05");
+    expect(hoyLocal("America/Tijuana", new Date("2026-12-05T07:30:00Z"))).toBe("2026-12-04");
+  });
+  it("a las 7 PM del día anterior al primer cargo, en México, todavía anuncia el cargo (Claude, 2026-12-04)", async () => {
+    const tz = process.env["TZ"];
+    process.env["TZ"] = "America/Mexico_City";
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-05T01:00:00Z") });
+    try {
+      m.consultar.mockResolvedValue({ suscripcion: activa, cobros: [] }); regreso();
+      await screen.findByText("¡Tu tarjeta quedó domiciliada!");
+      expect(screen.getByText(/El primer cargo de \$299.00 MXN será el/)).toBeInTheDocument();
+      expect(screen.queryByText(/Ya cobramos tu primer mes/)).toBeNull();
+    } finally {
+      vi.useRealTimers();
+      process.env["TZ"] = tz;
+    }
   });
   it("marcaTarjeta muestra la marca con mayúscula o Tarjeta", () => {
     expect(marcaTarjeta("visa")).toBe("Visa");

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { AvisoPagoPrueba } from "@/components/pago-comun";
 import { consultarSuscripcion, errorSuscripcion, intervaloSuscripcion, marcaTarjeta, verificarSuscripcion } from "@/lib/api/pagos";
 import { fechaAviso } from "@/lib/api/privacidad";
+import { hoyLocal } from "@/lib/fecha-local";
 import { pesos } from "@/lib/api/formato";
 
 export const Route = createFileRoute("/membresia/domiciliado")({
@@ -56,7 +57,8 @@ function ConfirmacionDomiciliado() {
     void client.invalidateQueries({ queryKey: ["pagos-membresia"] });
   }, [s?.estado, client]);
   const volver = <Button asChild variant="secondary"><Link to="/negocio/membresia">Volver a Membresía</Link></Button>;
-  const posterior = s ? s.primer_cobro.slice(0, 10) > new Date().toISOString().slice(0, 10) : false;
+  // El backend decide en la zona del negocio; aquí, la fecha local del dueño (no UTC).
+  const posterior = s ? s.primer_cobro.slice(0, 10) > hoyLocal() : false;
   return <div className="flex flex-col gap-4">
     {s?.prueba && <AvisoPagoPrueba />}
     {verificar.error && <Alerta>{errorSuscripcion(verificar.error)}</Alerta>}

@@ -294,3 +294,8 @@ Pendiente fuera de alcance: publicar y verificar con sesiones reales (el backend
 - [x] Diálogos que se cargan la primera vez que hacen falta (`React.lazy`): el de TOTP (`src/components/totp-dialogo.tsx`), el de CambioPorAviso (`src/components/cambio-por-aviso-dialogo.tsx`) y el enrolamiento de TOTP dentro de ContinuarSesion.
 - [x] Regla para cambios futuros: lo que importen `__root.tsx`, sus proveedores y las opciones de las rutas (`validateSearch`, `head`…) se carga en cada visita; ahí solo van módulos ligeros. La prueba `claude-r3-carga.test.tsx` lo vigila.
 - [x] Prueba: `claude-r3-carga.test.tsx`.
+
+## Fecha del primer cargo de la membresía (Claude; aprobado por el propietario el 2026-12-04)
+- [x] `src/routes/membresia.domiciliado.tsx`: "El primer cargo… será el…" se decide con la fecha local del dispositivo (`src/lib/fecha-local.ts`, `hoyLocal`), no con la UTC. Antes, entre las 18:00 y la medianoche (hora de México) del día anterior al cargo decía "Ya cobramos tu primer mes".
+- [x] Regla: para "hoy" en pantalla, `hoyLocal()` (o `hoyLocal(zona)`); nunca `toISOString().slice(0, 10)`.
+- [x] Pruebas: p21 (+2; la de las 7 PM falla sin el cambio) y p21 fija el reloj completo (`vi.useFakeTimers({ toFake: ["Date"] })`), no solo `Date.now`.
