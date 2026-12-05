@@ -133,14 +133,16 @@ describe("P21 domiciliado", () => {
 });
 describe("P21 regreso y consulta periódica", () => {
   it("verifica una vez y muestra primer cargo futuro", async () => {
-    vi.spyOn(Date, "now").mockReturnValue(new Date("2026-10-31T04:00:00Z").getTime());
+    // Claude (2026-12-04): reloj completo fijo (Date.now y new Date()); con solo Date.now la
+    // prueba dependía del reloj real y falló desde el 2026-12-05 UTC (primer_cobro del ejemplo).
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-10-31T04:00:00Z") });
     m.consultar.mockResolvedValue({ suscripcion: activa, cobros: [] }); regreso();
     await screen.findByText("¡Tu tarjeta quedó domiciliada!");
     expect(screen.getByText("Visa terminación 4242")).toBeInTheDocument();
     expect(screen.queryByText(/visa terminación/)).toBeNull();
     expect(m.verificar).toHaveBeenCalledTimes(1); expect(m.consultar).toHaveBeenCalledTimes(1);
     expect(screen.getByText(/El primer cargo de \$299.00 MXN será el/)).toBeInTheDocument();
-    vi.restoreAllMocks();
+    vi.useRealTimers();
   });
   it("marcaTarjeta muestra la marca con mayúscula o Tarjeta", () => {
     expect(marcaTarjeta("visa")).toBe("Visa");
