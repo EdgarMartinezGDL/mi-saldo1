@@ -110,7 +110,7 @@ function Solicitudes() {
                   {instante(v.creado_en)}
                   {v.estado === "pendiente" && ` · Vence ${instante(v.expira_en)}`}
                 </span>
-                {v.estado === "rechazada" && <span className="text-sm text-red-400">El titular dijo que no es él</span>}
+                {v.estado === "rechazada" && <span className="text-sm text-destructive">El titular dijo que no es él</span>}
                 {v.estado === "cancelada" && v.motivo_cancelacion && <span className="text-sm text-muted-foreground">Motivo: {v.motivo_cancelacion}</span>}
                 {v.estado === "pendiente" &&
                   (cancelando?.validacion_id === v.validacion_id ? (

@@ -318,3 +318,9 @@ Pendiente fuera de alcance: publicar y verificar con sesiones reales (el backend
 
 ## Cobertura de Staff, Movimientos, Reclamaciones y Referidos (Claude, 2026-12-06; sin cambios de pantalla)
 - [x] 143 pruebas nuevas (suite 1072/1072): Movimientos (filtros, validaciones, Excel con TOTP, límites de ajustes), Reclamaciones (aprobar/rechazar/cancelar, cantidad solo si cambió, `ya_resuelta`), Recomienda y gana (cuerpo, límites = DTO, lista), Staff (pantalla, detalle y pago de membresía, alta de negocio con idempotencia, plan, equipo, portafolios, acciones de la ficha). Validadas rompiendo el código a propósito.
+
+## Ficha de Staff, montos con coma y contraste (Claude, 2026-12-06; aprobado por el propietario)
+- [x] A: Staff → Personas, la ficha se monta de nuevo al cambiar de persona (`key`): la rectificación ARCO abierta de una persona ya no se manda como cambios de otra.
+- [x] C: `aCentavos`: la coma separa miles ("1,500" = $1,500.00); con 1–2 dígitos después es decimal ("250,5" = $250.50); otra coma = inválido.
+- [x] D: Solicitudes de alta, "El titular dijo que no es él" con `text-destructive` (antes rojo fijo, contraste bajo).
+- [x] Más pruebas: Staff (Ajustar, Alertas, Auditoría), baja del cliente, empleados, solicitudes de alta; claude-caja-canje espera la confirmación (intermitente con carga).

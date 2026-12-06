@@ -338,7 +338,7 @@ function Personas({ abrirId, onAbierta }: { abrirId: string | null; onAbierta: (
       </div>
       {ficha && (
         <div ref={refFicha}>
-          <Ficha ficha={ficha} onCerrar={() => setFicha(null)} onActualizada={() => void abrir(ficha.persona_id)} />
+          <Ficha key={ficha.persona_id} ficha={ficha} onCerrar={() => setFicha(null)} onActualizada={() => void abrir(ficha.persona_id)} />
         </div>
       )}
       {lista && (

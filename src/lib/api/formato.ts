@@ -2,9 +2,19 @@
 export const pesos = (centavos: number | null | undefined, moneda = "MXN") =>
   new Intl.NumberFormat("es-MX", { style: "currency", currency: moneda }).format((centavos ?? 0) / 100);
 
-/** "250.50" typed by the cashier → 25050. Returns 0 for empty/invalid input. */
+/**
+ * "250.50" typed by the cashier → 25050. Returns 0 for empty/invalid input.
+ * Claude (2026-12-06): the comma separates thousands ("1,500" → $1,500.00, "1,500.50" → $1,500.50);
+ * with only 1–2 digits after it, it is the decimal point ("250,5" → $250.50). Any other comma → invalid.
+ */
 export const aCentavos = (texto: string) => {
-  const n = Number(texto.replace(",", "."));
+  let t = texto.trim();
+  if (/^\d+,\d{1,2}$/.test(t)) t = t.replace(",", ".");
+  else if (t.includes(",")) {
+    if (!/^\d{1,3}(?:,\d{3})+(?:\.\d*)?$/.test(t)) return 0;
+    t = t.replace(/,/g, "");
+  }
+  const n = Number(t);
   return Number.isFinite(n) && n > 0 ? Math.round(n * 100) : 0;
 };
 

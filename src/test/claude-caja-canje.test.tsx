@@ -28,7 +28,9 @@ const boton = (texto: string) => screen.getByText(texto, { selector: "button, bu
 async function canjear(monto: string | null, pin = "4821") {
   if (monto !== null) { const campo = screen.getByLabelText("Saldo a usar"); fireEvent.change(campo, { target: { value: monto } }); campo.focus(); fireEvent.keyDown(campo, { key: "Enter" }); }
   escribir(pin); tecla("Enter");
-  fireEvent.click(boton("Sí, canjear"));
+  // Claude (2026-12-06): la confirmación puede tardar en montarse con la máquina cargada (fallaba 1 de cada 3).
+  fireEvent.click((await screen.findByText("Sí, canjear", { selector: "button, button *" }, { timeout: 10000 })).closest("button") as HTMLButtonElement);
+  await waitFor(() => expect(screen.queryByText("Sí, canjear")).toBeNull(), { timeout: 10000 });
 }
 
 beforeEach(() => { vi.clearAllMocks(); window.matchMedia = vi.fn((q: string) => ({ ...mediaOriginal(q), matches: false })); });
