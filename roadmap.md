@@ -315,3 +315,6 @@ Pendiente fuera de alcance: publicar y verificar con sesiones reales (el backend
 ## Sesión y respuestas viejas (Claude, 2026-12-06; aprobado por el propietario el 2026-12-05)
 - [x] `auth-provider`: la caché de datos se borra cuando la sesión termina por cualquier camino (401, baja), no solo con "Cerrar sesión" (Caja compartida: el siguiente usuario veía un momento datos del anterior).
 - [x] Contador de turno en Movimientos, Clientes, Staff → Ajustar, Reclamaciones, Staff → Auditoría y Alertas: solo la consulta más reciente pinta (Ajustar ya no muestra datos del negocio anterior). Suite 929/929.
+
+## Cobertura de Staff, Movimientos, Reclamaciones y Referidos (Claude, 2026-12-06; sin cambios de pantalla)
+- [x] 143 pruebas nuevas (suite 1072/1072): Movimientos (filtros, validaciones, Excel con TOTP, límites de ajustes), Reclamaciones (aprobar/rechazar/cancelar, cantidad solo si cambió, `ya_resuelta`), Recomienda y gana (cuerpo, límites = DTO, lista), Staff (pantalla, detalle y pago de membresía, alta de negocio con idempotencia, plan, equipo, portafolios, acciones de la ficha). Validadas rompiendo el código a propósito.
