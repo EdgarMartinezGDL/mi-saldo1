@@ -304,3 +304,7 @@ Pendiente fuera de alcance: publicar y verificar con sesiones reales (el backend
 - [x] p46: tras el `PUT` del PIN de canje, espera con `waitFor` a que se cierre el diálogo (el cierre llega cuando resuelve la promesa; con reloj falso o carga fallaba a veces).
 - [x] claude-u03: espera el título "Atendidos hace poco" por texto y busca los botones solo dentro de la sección; `findByRole` recorre toda la Caja (teclado incluido) en cada intento y con 2 CPU ocupadas no alcanzaba el límite.
 - [x] Regla para pruebas nuevas de pantallas grandes: `findByText` o `within(sección)` en lugar de `findByRole` sobre toda la pantalla.
+
+## Pruebas de lógica con riesgo (Claude, 2026-12-05; sin cambios de pantalla)
+- [x] 55 pruebas nuevas (suite 883/883): ajuste manual del dueño (llave de idempotencia: misma en reintento, nueva tras 4xx o con datos distintos), cliente HTTP (un solo refresco compartido, HTML = `respuesta_invalida`, `auth: false` no refresca, nombre del Excel), eliminar cuenta (422 vs 401), enlace de activación (`#t=` se borra del historial; formato inválido se descarta), calculadora del monedero (respuesta vieja descartada), mensajes de error, recuperación, vencimiento en la zona del negocio y foco al deslizar.
+- [x] Las de la llave y la respuesta vieja se comprobaron rompiendo el código a propósito.
