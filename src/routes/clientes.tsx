@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { BadgeDollarSign, Search, Users, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
 import { EstadoVacio } from "@/components/estado-vacio";
@@ -73,13 +73,18 @@ function Clientes() {
   const refFicha = useDesplazarAlAbrir(fichaId);
   const refLista = useDesplazarAlAbrir(lista?.length);
 
+  // Claude (2026-12-05): solo pinta la respuesta de la búsqueda más reciente (una anterior que llegaba tarde la reemplazaba).
+  const turno = useRef(0);
   const cargar = async (cursor: Siguiente) => {
+    const mio = ++turno.current;
     try {
       const r = await consultarClientes({ busqueda: busquedaValida(q), limite: 50, ...(archivados ? { archivados } : {}), ...(cursor ?? {}) });
+      if (mio !== turno.current) return;
       setLista((prev) => (cursor ? [...(prev ?? []), ...r.clientes] : r.clientes));
       setTotal(r.total);
       setSiguiente(r.siguiente);
     } catch (e) {
+      if (mio !== turno.current) return;
       toast.error(e instanceof ApiError ? e.message : "No se pudo cargar la lista.");
     }
   };

@@ -311,3 +311,7 @@ Pendiente fuera de alcance: publicar y verificar con sesiones reales (el backend
 - [x] Caja (18 pruebas más, suite 901/901): `ejecutar` (Caja cerrada a media operación → PIN POS y se repite la MISMA operación; cerrar el diálogo cancela; fuera de horario; membresía vencida), envío del canje de saldo y de premio (antes sin prueba; llave en reintento; saldo insuficiente ajusta el monto) y compra no registrada (fechas en la zona del negocio a las 23:30).
 - [x] Más pruebas (suite 918/918): Mis PINes (ver con PIN de acceso, cambio de acumulación/canje, secuencias, PIN incorrecto oculta todo), restablecer PIN e invitación desde el enlace de WhatsApp, y Mi jornada (totales, signo, hora del negocio, Cargar más). Cobertura de líneas 56 % → 62 %.
 - [x] Tarjetas de sellos del dueño (5 pruebas; suite 923/923): límites iguales al DTO, meses × 30 días, el tipo no cambia al editar, límite del plan.
+
+## Sesión y respuestas viejas (Claude, 2026-12-06; aprobado por el propietario el 2026-12-05)
+- [x] `auth-provider`: la caché de datos se borra cuando la sesión termina por cualquier camino (401, baja), no solo con "Cerrar sesión" (Caja compartida: el siguiente usuario veía un momento datos del anterior).
+- [x] Contador de turno en Movimientos, Clientes, Staff → Ajustar, Reclamaciones, Staff → Auditoría y Alertas: solo la consulta más reciente pinta (Ajustar ya no muestra datos del negocio anterior). Suite 929/929.

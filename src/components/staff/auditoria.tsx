@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Cargando } from "@/components/requiere-sesion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,7 +41,10 @@ export function PestanaAuditoria({ inicial }: { inicial: FiltroAuditoria | null 
     setPersona(inicial?.persona_id ? { id: inicial.persona_id, l: inicial.etiqueta } : null);
   }, [inicial]);
 
+  // Claude (2026-12-05): solo pinta la respuesta de la consulta más reciente (una anterior que llegaba tarde la reemplazaba).
+  const turno = useRef(0);
   const cargar = async (mas = false) => {
+    const mio = ++turno.current;
     setCargando(true);
     try {
       const r = await auditoria({
@@ -49,12 +52,13 @@ export function PestanaAuditoria({ inicial }: { inicial: FiltroAuditoria | null 
         desde: desde ? inicioDiaMx(desde) : undefined, hasta: hasta ? inicioDiaMx(diaSiguiente(hasta)) : undefined,
         ...(mas && siguiente ? siguiente : {}),
       });
+      if (mio !== turno.current) return;
       setEventos((xs) => (mas && xs ? [...xs, ...r.eventos] : r.eventos));
       setSiguiente(r.siguiente);
     } catch (e) {
-      errorStaff(e, MSG);
+      if (mio === turno.current) errorStaff(e, MSG);
     } finally {
-      setCargando(false);
+      if (mio === turno.current) setCargando(false);
     }
   };
   // eslint-disable-next-line react-hooks/exhaustive-deps

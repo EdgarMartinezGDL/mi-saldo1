@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MessageSquareWarning } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { EstadoVacio } from "@/components/estado-vacio";
 import { SeccionNegocio } from "@/components/negocio/comun";
@@ -69,12 +69,17 @@ function Reclamaciones() {
   const recargarConteos = useRecargarConteos();
   const refLista = useDesplazarAlAbrir(lista?.length);
 
+  // Claude (2026-12-05): solo pinta la respuesta de la consulta más reciente (una anterior que llegaba tarde la reemplazaba).
+  const turno = useRef(0);
   const cargar = async (cursor: Siguiente) => {
+    const mio = ++turno.current;
     try {
       const r = await reclamaciones({ ...(pestana === "pendiente" ? { estado: "pendiente" as const } : {}), limite: 50, ...(cursor ?? {}) });
+      if (mio !== turno.current) return;
       setLista((p) => (cursor ? [...(p ?? []), ...r.reclamaciones] : r.reclamaciones));
       setSiguiente(r.siguiente ?? null);
     } catch (e) {
+      if (mio !== turno.current) return;
       errorOperacion(e);
       if (!cursor) setLista([]);
     }

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, Download, History } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { EstadoVacio } from "@/components/estado-vacio";
 import { useConfigNegocio, SeccionNegocio } from "@/components/negocio/comun";
@@ -96,18 +96,24 @@ function Movimientos() {
     ...(tel.length === 10 ? { telefono: telefonoE164(tel) } : {}),
   });
 
+  // Claude (2026-12-05): solo pinta la respuesta de la consulta más reciente; si los filtros cambiaron
+  // mientras otra seguía en camino, esa respuesta vieja se descarta (mostraba movimientos de otros filtros).
+  const turno = useRef(0);
   const cargar = async (cursor: Siguiente) => {
     if (rangoMal || telMal) return;
+    const mio = ++turno.current;
     setCargando(true);
     try {
       const r = await consultarHistorial({ ...filtros(), limite: 50, ...(cursor ?? {}) });
+      if (mio !== turno.current) return;
       setLista((p) => (cursor ? [...(p ?? []), ...r.movimientos] : r.movimientos));
       setSiguiente(r.siguiente ?? null);
     } catch (e) {
+      if (mio !== turno.current) return;
       errorOperacion(e);
       if (!cursor) setLista([]);
     } finally {
-      setCargando(false);
+      if (mio === turno.current) setCargando(false);
     }
   };
 

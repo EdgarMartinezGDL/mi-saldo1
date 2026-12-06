@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { actualizarCopia, borrarCopia, comprobarPersona, leerCopia, LLAVE_SIN_CONEXION } from "@/lib/sin-conexion-storage";
@@ -107,7 +108,7 @@ describe("P10 conexión y sesión", () => {
     const fetchMock = vi.fn().mockRejectedValueOnce(new TypeError()).mockResolvedValue(new Response(JSON.stringify(sesion), { headers: { "content-type": "application/json" } }));
     vi.stubGlobal("fetch", fetchMock);
     function Estado() { const a = useAuth(); return <output>{a.estado}:{String(a.conectado)}</output>; }
-    render(<AuthProvider><Estado /></AuthProvider>);
+    render(<QueryClientProvider client={new QueryClient()}><AuthProvider><Estado /></AuthProvider></QueryClientProvider>);
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("sin_conexion"));
     await act(async () => { window.dispatchEvent(new Event("online")); });
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("autenticado:true"));

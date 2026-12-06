@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Cargando } from "@/components/requiere-sesion";
 import { useConTotp } from "@/components/totp-provider";
@@ -31,16 +31,20 @@ export function PestanaAlertas({ onCambio }: { onCambio: () => void }) {
   const [siguiente, setSiguiente] = useState<Cursor>(null);
   const [cargando, setCargando] = useState(false);
 
+  // Claude (2026-12-05): solo pinta la respuesta de la consulta más reciente (una anterior que llegaba tarde la reemplazaba).
+  const turno = useRef(0);
   const cargar = async (mas = false) => {
+    const mio = ++turno.current;
     setCargando(true);
     try {
       const r = await alertas({ estado, ...(mas && siguiente ? siguiente : {}) });
+      if (mio !== turno.current) return;
       setLista((xs) => (mas && xs ? [...xs, ...r.alertas] : r.alertas));
       setSiguiente(r.siguiente);
     } catch (e) {
-      errorStaff(e, MSG);
+      if (mio === turno.current) errorStaff(e, MSG);
     } finally {
-      setCargando(false);
+      if (mio === turno.current) setCargando(false);
     }
   };
   useEffect(() => { setLista(null); void cargar(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [estado]);

@@ -47,8 +47,13 @@ export function AjusteStaff({ negocioId, personaId, onCerrar }: { negocioId: str
   const llave = useRef<{ firma: string; llave: string } | null>(null);
   const refContenido = useDesplazarAlAbrir<HTMLDivElement>(negocioId);
 
+  // Claude (2026-12-05): si Staff cerró este negocio y abrió otro antes de que llegaran los datos,
+  // esa respuesta se descarta: si no, se veían el saldo y las tarjetas de A en el ajuste de B.
+  const abierto = useRef<string | null>(null);
+  abierto.current = negocioId;
   const cargar = async (id: string) => {
-    try { setDatos(await clienteStaff(id, personaId)); } catch (e) { errorStaff(e, MSG); onCerrar(); }
+    try { const d = await clienteStaff(id, personaId); if (abierto.current === id) setDatos(d); }
+    catch (e) { if (abierto.current === id) { errorStaff(e, MSG); onCerrar(); } }
   };
   useEffect(() => {
     setDatos(null); setObjetivo(null); setSigno(null); setCantidad(""); setMotivo(""); setRef(""); setResultado(null); llave.current = null;
