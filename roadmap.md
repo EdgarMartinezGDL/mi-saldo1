@@ -324,4 +324,4 @@ Pendiente fuera de alcance: publicar y verificar con sesiones reales (el backend
 - [x] C: `aCentavos`: la coma separa miles ("1,500" = $1,500.00); con 1–2 dígitos después es decimal ("250,5" = $250.50); otra coma = inválido.
 - [x] D: Solicitudes de alta, "El titular dijo que no es él" con `text-destructive` (antes rojo fijo, contraste bajo).
 - [x] Más pruebas: Staff (Ajustar, Alertas, Auditoría), baja del cliente, empleados, solicitudes de alta; claude-caja-canje espera la confirmación (intermitente con carga).
-- [x] Solicitudes por confirmar del titular (PIN, 401, "No soy yo") y cashback del dueño (porcentaje → factor, meses × 30). Suite 1147/1147.
+- [x] Solicitudes por confirmar del titular (PIN, 401, "No soy yo") y cashback del dueño (porcentaje → factor, meses × 30), enlace de confirmar alta. Suite 1156/1156.
