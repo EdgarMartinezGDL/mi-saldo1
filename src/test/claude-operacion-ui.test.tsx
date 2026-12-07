@@ -65,12 +65,17 @@ describe("errorOperacion", () => {
 });
 
 describe("FilaMovimiento", () => {
-  const mov = (x: Partial<Movimiento>): Movimiento => ({
+  type Cambios = Partial<Omit<Movimiento, "cliente">> & { cliente?: Movimiento["cliente"] | undefined };
+  const mov = (x: Cambios): Movimiento => {
+    const r: Record<string, unknown> = {
     movimiento_id: "m1", fecha: "2026-12-07T18:30:00Z", jornada: "2026-12-07", modulo: "monedero", tipo: "acumulacion",
     cliente: { nombre: "Ana", apellido_paterno: "Luna", telefono: "+525512345678" } as Movimiento["cliente"],
     operador: { nombre: "Beto" } as Movimiento["operador"], ...x,
-  });
-  const fila = (x: Partial<Movimiento>) => { cleanup(); render(<ul><FilaMovimiento m={mov(x)} /></ul>); return screen.getByRole("listitem"); };
+    };
+    if (!r["cliente"]) delete r["cliente"];
+    return r as unknown as Movimiento;
+  };
+  const fila = (x: Cambios) => { cleanup(); render(<ul><FilaMovimiento m={mov(x)} /></ul>); return screen.getByRole("listitem"); };
 
   it.each<[Partial<Movimiento>, string, string]>([
     [{ monto_centavos: 1250, monto_compra_centavos: 25000 }, "Ganó $12.50 (compra de $250.00)", "+$12.50"],

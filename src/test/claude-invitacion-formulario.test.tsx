@@ -30,10 +30,10 @@ function teclear(etiqueta: string, digitos: string) {
   fireEvent.click(screen.getByLabelText(etiqueta));
   for (const d of digitos) fireEvent.click(screen.getByLabelText(d));
 }
-async function llenar({ pin = "482917", pin2 = pin, correo = "mariana@example.com" } = {}) {
+async function llenar({ pin = "482917", pin2, correo = "mariana@example.com" }: { pin?: string; pin2?: string; correo?: string } = {}) {
   await screen.findByText("Hola Mariana, te invitaron a Tortas Leah.");
   teclear("Crea tu PIN de acceso (6 dígitos)", pin);
-  teclear("Confirma tu PIN de acceso (6 dígitos)", pin2);
+  teclear("Confirma tu PIN de acceso (6 dígitos)", pin2 ?? pin);
   fireEvent.change(document.getElementById("correo") as HTMLInputElement, { target: { value: correo } });
   await screen.findByText("Resumen del aviso.");
   fireEvent.click(screen.getByRole("checkbox"));
