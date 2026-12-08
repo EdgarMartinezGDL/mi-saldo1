@@ -14,10 +14,20 @@ describe("aCentavos: montos escritos a mano", () => {
     ["1,500.", 150_000],
     ["250,5", 25_050],
     ["250,50", 25_050],
-    ["1.500", 150],
     [" 1,500 ", 150_000],
   ])("%j → %i centavos", (texto, centavos) => expect(aCentavos(texto)).toBe(centavos));
 
   it.each([[""], ["0"], ["abc"], ["1,50,0"], ["1,5000"], ["12,34,567"], [",500"], ["1,500,5"], ["1,500.5,0"], ["-5"]])("%j es inválido (0)", (texto) =>
     expect(aCentavos(texto)).toBe(0));
+
+  // Careo del comité (2026-12-07, aprobado): "1.999" se redondeaba a $2.00 sin avisar; más de 2 decimales es inválido.
+  it.each([["1.999"], ["1.500"], ["0.001"], ["250.505"], ["1,500.505"]])("%j tiene más de 2 decimales: inválido (0)", (texto) =>
+    expect(aCentavos(texto)).toBe(0));
+
+  it.each([
+    ["1.99", 199],
+    ["1.9", 190],
+    ["1,500.99", 150_099],
+    ["0.01", 1],
+  ])("%j con hasta 2 decimales → %i centavos", (texto, centavos) => expect(aCentavos(texto)).toBe(centavos));
 });
