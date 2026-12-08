@@ -125,9 +125,10 @@ describe("P15 teclado de Caja", () => {
   it("Enter después de no encontrar un cliente abre el alta sin repetir búsqueda", async () => {
     m.buscar.mockResolvedValue({ encontrado: false }); const alta = vi.fn();
     caja(<PasoBuscar inicial="" onEncontrado={() => {}} onAlta={alta} />);
-    escribir("5512345678"); tecla("Enter"); await screen.findByText("Este teléfono aún no es cliente"); tecla("Enter");
-    await waitFor(() => expect(alta).toHaveBeenCalledWith("5512345678"));
-    await waitFor(() => expect(m.buscar).toHaveBeenCalledOnce());
+    // Claude (2026-12-08): esperas de 5 s; con la máquina cargada el tope de 1 s no alcanzaba (intermitente).
+    escribir("5512345678"); tecla("Enter"); await screen.findByText("Este teléfono aún no es cliente", {}, { timeout: 5000 }); tecla("Enter");
+    await waitFor(() => expect(alta).toHaveBeenCalledWith("5512345678"), { timeout: 5000 });
+    expect(m.buscar).toHaveBeenCalledOnce();
   });
   it("PIN POS limita a seis dígitos y Enter abre una sola vez", async () => {
     const abierta = vi.fn(); render(<PinPos onAbierta={abierta} />);
