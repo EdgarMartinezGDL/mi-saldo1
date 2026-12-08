@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Cargando } from "@/components/requiere-sesion";
 import { useConTotp } from "@/components/totp-provider";
@@ -94,10 +94,16 @@ export function DetalleNegocio({
   const [confPrueba, setConfPrueba] = useState(false);
   const refContenido = useDesplazarAlAbrir<HTMLDivElement>(negocioId);
 
+  // Claude (B-14, 2026-12-08): solo pinta el detalle pedido al último; uno anterior que llegaba tarde
+  // quedaba en pantalla y "Registrar pago" iba a ese negocio.
+  const turno = useRef(0);
   const cargar = async (id: string) => {
+    const mio = ++turno.current;
     try {
-      setD(await detalleNegocioStaff(id));
+      const r = await detalleNegocioStaff(id);
+      if (mio === turno.current) setD(r);
     } catch (e) {
+      if (mio !== turno.current) return;
       if (e instanceof ApiError && e.codigo === "no_encontrado") {
         toast.error("Este negocio ya no existe.");
         onCerrar();
@@ -109,6 +115,7 @@ export function DetalleNegocio({
   };
 
   useEffect(() => {
+    turno.current++;
     setD(null);
     setOcultarPrueba(false);
     setMeses("1");

@@ -145,14 +145,19 @@ function Detalle({ id, onCerrar, onResuelta }: { id: string | null; onCerrar: ()
   const [confirmar, setConfirmar] = useState(false);
   const refAccion = useDesplazarAlAbrir(accion, true);
 
+  // Claude (B-14, 2026-12-08): el detalle de una reclamación anterior que llegaba tarde reemplazaba al abierto
+  // y "Aprobar" abonaba a esa otra. Al cambiar de id, la respuesta vieja se descarta.
   useEffect(() => {
     setDatos(null);
     setAccion(null);
     if (!id) return;
-    detalleReclamacion(id).then(setDatos).catch((e) => {
+    let vigente = true;
+    detalleReclamacion(id).then((r) => { if (vigente) setDatos(r); }).catch((e) => {
+      if (!vigente) return;
       errorOperacion(e);
       onCerrar();
     });
+    return () => { vigente = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
