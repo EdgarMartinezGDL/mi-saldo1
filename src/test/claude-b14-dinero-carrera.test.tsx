@@ -92,6 +92,17 @@ describe("B-14: Staff → registrar pago con una respuesta vieja en camino", () 
     expect(m.toastError).not.toHaveBeenCalled();
     expect(screen.getByText("Café Sol")).toBeInTheDocument();
   });
+
+  it("al salir de la pantalla con el detalle en camino, su error ya no avisa ni cierra (careo 2026-12-09)", async () => {
+    const viejo = diferida<never>();
+    m.detalleNegocio.mockReturnValue(viejo.promesa);
+    const { unmount } = render(<DetalleNegocio negocioId="n1" estados={ESTADOS} {...cb} />);
+    unmount();
+    await act(async () => { viejo.fallar(new ApiError(404, { codigo: "no_encontrado" })); });
+    expect(m.toastError).not.toHaveBeenCalled();
+    expect(cb.onCerrar).not.toHaveBeenCalled();
+    expect(cb.onCambio).not.toHaveBeenCalled();
+  });
 });
 
 type Rec = Record<string, unknown>;
@@ -124,5 +135,24 @@ describe("B-14: aprobar reclamación con una respuesta vieja en camino", () => {
     fireEvent.click(within(conf).getByText("Sí, continuar"));
     await vi.waitFor(() => expect(m.aprobar).toHaveBeenCalledTimes(1), { timeout: 5000 });
     expect(m.aprobar).toHaveBeenCalledWith("rB", {});
+  });
+
+  it("la confirmación abierta de una reclamación no queda abierta al cambiar a otra (careo 2026-12-09)", async () => {
+    const a = rec("rA", "R-000A", "Ana");
+    const b = rec("rB", "R-000B", "Beto");
+    m.lista.mockResolvedValue({ reclamaciones: [a, b], siguiente: null });
+    m.detalleRec.mockImplementation((id: string) => Promise.resolve({ reclamacion: id === "rA" ? a : b, historial: { movimientos: [], siguiente: null } }));
+    render(<QueryClientProvider client={new QueryClient()}><Reclamaciones /></QueryClientProvider>);
+    fireEvent.click(await screen.findByText("R-000A", {}, { timeout: 5000 }));
+    await screen.findByText("Reclamación R-000A", {}, { timeout: 5000 });
+    const hoja = screen.getByRole("dialog");
+    fireEvent.click(within(hoja).getByText("Aprobar"));
+    fireEvent.click(within(hoja).getByText("Aprobar"));
+    expect(await screen.findByRole("alertdialog", {}, { timeout: 5000 })).toHaveTextContent("Ana");
+
+    fireEvent.click(screen.getByText("R-000B"));
+    await screen.findByText("Reclamación R-000B", {}, { timeout: 5000 });
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(m.aprobar).not.toHaveBeenCalled();
   });
 });

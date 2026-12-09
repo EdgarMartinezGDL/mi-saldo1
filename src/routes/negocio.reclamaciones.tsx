@@ -150,6 +150,8 @@ function Detalle({ id, onCerrar, onResuelta }: { id: string | null; onCerrar: ()
   useEffect(() => {
     setDatos(null);
     setAccion(null);
+    // Careo del comité (2026-12-09): una confirmación abierta para otra reclamación no se queda abierta.
+    setConfirmar(false);
     if (!id) return;
     let vigente = true;
     detalleReclamacion(id).then((r) => { if (vigente) setDatos(r); }).catch((e) => {

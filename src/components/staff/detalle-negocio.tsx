@@ -125,6 +125,8 @@ export function DetalleNegocio({
     setRef("");
     setDias("7");
     if (negocioId) void cargar(negocioId);
+    // Careo del comité (2026-12-09): al salir de la pantalla, una respuesta o un error en camino ya no cuentan.
+    return () => { turno.current++; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [negocioId]);
 
