@@ -333,3 +333,4 @@ Pendiente fuera de alcance: publicar y verificar con sesiones reales (el backend
 - [x] `aCentavos` rechaza más de 2 decimales ("1.999" ya no se redondea a $2.00 sin avisar; el botón queda desactivado). Prueba: `claude-montos-coma`.
 - [x] B-14 en las 2 pantallas con dinero: Staff → detalle del negocio (registrar pago) y detalle de una reclamación (aprobar) descartan la respuesta del detalle anterior que llega tarde, también su error. Prueba: `claude-b14-dinero-carrera` (3; fallan sin el cambio).
 - [x] p15 estable: esperas de 5 s (solo la prueba).
+- [x] Pruebas de acumular sellos en la Caja (`claude-caja-sellos`, 7; hueco de cobertura de `paso-operacion`): cantidad vs. monto en el cuerpo, llave de idempotencia, PIN de acumulación, comprobante con premio y módulo en retiro (recarga la configuración). Validadas rompiendo el código. Cobertura del frontend (1367 pruebas, antes de estas 7): líneas 90.5 %, ramas 81.5 %.
