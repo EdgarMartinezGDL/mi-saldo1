@@ -297,3 +297,50 @@ describe("P25 diseño", () => {
     expect(enviar).toHaveClass("bg-primary");
   });
 });
+
+// Claude (2026-12-08, hueco de cobertura): el diálogo de TOTP también se usa con el teclado físico (Caja de escritorio).
+describe("P25 Promociones: teclado físico y destino", () => {
+  const tecla = (key: string) => fireEvent.keyDown(window, { key });
+  const abrir = async () => {
+    await llenarFormulario();
+    fireEvent.click(screen.getByRole("button", { name: /Enviar promoción/ }));
+    await screen.findByText("Confirma con tu app autenticadora", {}, { timeout: 5000 });
+  };
+
+  it("dígitos y Borrar con el teclado; Enter con 6 dígitos envía una sola vez, con el destino elegido", async () => {
+    let soltar: ((v: unknown) => void) | undefined;
+    m.enviar.mockImplementation(() => new Promise((r) => { soltar = r; }));
+    montarRuta();
+    fireEvent.change(await screen.findByLabelText("A dónde lleva"), { target: { value: "/canjear" } });
+    await abrir();
+    for (const d of "1234567") tecla(d);
+    expect(screen.getByLabelText("6 de 6 dígitos")).toBeInTheDocument();
+    tecla("Backspace");
+    expect(screen.getByLabelText("5 de 6 dígitos")).toBeInTheDocument();
+    tecla("Enter");
+    expect(m.enviar).not.toHaveBeenCalled();
+    tecla("9"); tecla("Enter"); tecla("Enter");
+    await waitFor(() => expect(m.enviar).toHaveBeenCalledTimes(1), { timeout: 5000 });
+    expect(m.enviar).toHaveBeenCalledWith(expect.objectContaining({ ruta: "/canjear", codigo: "123459" }));
+    soltar?.({ promocion_id: "p-1", destinatarios: 5 });
+    await waitFor(() => expect(m.toastOk).toHaveBeenCalled(), { timeout: 5000 });
+  });
+
+  it("Cancelar cierra y borra el código; al reabrir empieza vacío", async () => {
+    montarRuta();
+    await abrir();
+    for (const d of "123") tecla(d);
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    await waitFor(() => expect(screen.queryByText("Confirma con tu app autenticadora")).toBeNull(), { timeout: 5000 });
+    fireEvent.click(screen.getByRole("button", { name: /Enviar promoción/ }));
+    expect(await screen.findByLabelText("0 de 6 dígitos", {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(m.enviar).not.toHaveBeenCalled();
+  });
+
+  it("sin dispositivos con notificaciones dice que solo la verán en su Inicio", async () => {
+    m.resumen.mockResolvedValue({ ...RESUMEN, destinatarios: 0 });
+    montarRuta();
+    await abrir();
+    expect(screen.getByText(/Ningún cliente tiene las notificaciones activas/)).toBeInTheDocument();
+  });
+});
