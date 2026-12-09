@@ -335,3 +335,4 @@ Pendiente fuera de alcance: publicar y verificar con sesiones reales (el backend
 - [x] p15 estable: esperas de 5 s (solo la prueba).
 - [x] Pruebas de acumular sellos en la Caja (`claude-caja-sellos`, 7; hueco de cobertura de `paso-operacion`): cantidad vs. monto en el cuerpo, llave de idempotencia, PIN de acumulación, comprobante con premio y módulo en retiro (recarga la configuración). Validadas rompiendo el código. Cobertura del frontend (1367 pruebas, antes de estas 7): líneas 90.5 %, ramas 81.5 %.
 - [x] Pruebas de Promociones con el teclado físico (p25, +3): dígitos, Borrar, Enter solo con 6 dígitos y una sola vez, destino elegido, Cancelar limpia el código y el texto sin dispositivos. Validada rompiendo el código.
+- [x] Pruebas del historial del cliente (`claude-historial-cliente`, 13): textos de acumulación, canje, ajuste y referido; filtro (la respuesta vieja no pinta), "Cargar más" con cursor y error. Validadas rompiendo el código.
