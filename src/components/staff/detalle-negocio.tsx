@@ -30,6 +30,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useNivelStaff, useStaffNav } from "./comun";
 import { useDesplazarAlAbrir } from "@/lib/use-desplazar";
+import { useLlave } from "@/lib/use-llave";
 import { AvisoPrueba } from "./portafolios";
 import { BloqueDueno, PlanNegocio } from "./plan-negocio";
 import { plural } from "@/lib/plural";
@@ -97,6 +98,7 @@ export function DetalleNegocio({
   // Claude (B-14, 2026-12-08): solo pinta el detalle pedido al último; uno anterior que llegaba tarde
   // quedaba en pantalla y "Registrar pago" iba a ese negocio.
   const turno = useRef(0);
+  const llavePago = useLlave();
   const cargar = async (id: string) => {
     const mio = ++turno.current;
     try {
@@ -156,9 +158,12 @@ export function DetalleNegocio({
     setOcupado(true);
     setConfPago(false);
     try {
-      const r = await conTotp(() =>
-        registrarPagoMembresia(d.negocio_id, { meses: nMeses, monto_centavos: centavos, referencia_pago: ref }),
-      );
+      // Careo del comité (2026-12-09): misma llave mientras los datos no cambien; el reintento tras un error
+      // de red no suma los meses otra vez (0081).
+      const datos = { meses: nMeses, monto_centavos: centavos, referencia_pago: ref };
+      const idempotency_key = llavePago.para([d.negocio_id, datos]);
+      const r = await conTotp(() => registrarPagoMembresia(d.negocio_id, { ...datos, idempotency_key }));
+      llavePago.terminar();
       toast.success("Pago registrado", {
         description: `${d.nombre_comercial} vence el ${fechaCorta(r.fecha_vencimiento)}. Avisamos al dueño por WhatsApp.`,
       });

@@ -78,7 +78,7 @@ describe("B-14: Staff → registrar pago con una respuesta vieja en camino", () 
     expect(conf).toHaveTextContent("Café Sol");
     fireEvent.click(within(conf).getByText("Sí, registrar"));
     await vi.waitFor(() => expect(m.pago).toHaveBeenCalledTimes(1), { timeout: 5000 });
-    expect(m.pago).toHaveBeenCalledWith("n2", { meses: 1, monto_centavos: 29_900, referencia_pago: "SPEI 123" });
+    expect(m.pago).toHaveBeenCalledWith("n2", { meses: 1, monto_centavos: 29_900, referencia_pago: "SPEI 123", idempotency_key: expect.any(String) });
   });
 
   it("el error tardío del negocio anterior no cierra el que está abierto", async () => {

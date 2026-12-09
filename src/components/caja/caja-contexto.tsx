@@ -4,7 +4,7 @@ import { createContext, useContext, useRef, type ReactNode } from "react";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { ApiError, nuevaLlave, type Rol } from "@/lib/api/client";
+import { ApiError, type Rol } from "@/lib/api/client";
 import type { ClienteCaja, ConfiguracionCaja } from "@/lib/api/caja";
 import { fechaCorta, pesos } from "@/lib/api/formato";
 
@@ -29,18 +29,7 @@ export function useCaja() {
   return c;
 }
 
-/** Same idempotency key while the operation data is unchanged; reset after success. */
-export function useLlave() {
-  const ref = useRef<{ firma: string; key: string } | null>(null);
-  return {
-    para: (datos: unknown) => {
-      const firma = JSON.stringify(datos);
-      if (ref.current?.firma !== firma) ref.current = { firma, key: nuevaLlave() };
-      return ref.current.key;
-    },
-    terminar: () => { ref.current = null; },
-  };
-}
+export { useLlave } from "@/lib/use-llave";
 
 export const nombreCliente = (c: ClienteCaja["cliente"]) => [c.nombre, c.apellido_paterno].filter(Boolean).join(" ");
 

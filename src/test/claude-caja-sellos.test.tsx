@@ -28,7 +28,7 @@ const cfg = (tipo: string): ConfiguracionNegocio => ({
   tarjetas: [{ tarjeta_digital_id: "t1", nombre: "Café", tipo_sello: tipo, sellos_requeridos: 10, valor_por_sello_centavos: tipo === "por_monto" ? 5000 : null, premio_texto: "Café gratis", vigencia_dias: null, activa: true, creado_en: "2026-01-01" }],
 } as unknown as ConfiguracionNegocio);
 const recargarConfig = vi.fn();
-function montar(t: Tarjeta, { codigo = false, hecho = vi.fn() }: { codigo?: boolean; hecho?: ReturnType<typeof vi.fn> } = {}) {
+function montar(t: Tarjeta, { codigo = false, hecho = vi.fn<(c: Parameters<Parameters<typeof PasoAcumular>[0]["onHecho"]>[0]) => void>() }: { codigo?: boolean; hecho?: ReturnType<typeof vi.fn<(c: Parameters<Parameters<typeof PasoAcumular>[0]["onHecho"]>[0]) => void>> } = {}) {
   const ctx: CajaCtx = { config: cfg(t.tipo_sello), moneda: "MXN", zona: "America/Mexico_City", rol: "empleado", ejecutar: (fn) => fn(), recargarConfig };
   const envolver = (children: ReactNode) => <CajaProvider valor={ctx}>{children}</CajaProvider>;
   render(envolver(<PasoAcumular telefono="5512345678" ficha={ficha(t, codigo)} onVolver={vi.fn()} onHecho={hecho} />));

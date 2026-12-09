@@ -122,7 +122,7 @@ describe("Staff → registrar pago", () => {
     const d = await confirmarPago();
     expect(within(d).getByText("Café Luna: 3 meses por $897.00. Referencia: SPEI 0123456789. El dueño recibirá un aviso por WhatsApp.")).toBeInTheDocument();
     fireEvent.click(within(d).getByText("Sí, registrar"));
-    await waitFor(() => expect(m.pago).toHaveBeenCalledWith("n1", { meses: 3, monto_centavos: 89_700, referencia_pago: "SPEI 0123456789" }), { timeout: 5000 });
+    await waitFor(() => expect(m.pago).toHaveBeenCalledWith("n1", { meses: 3, monto_centavos: 89_700, referencia_pago: "SPEI 0123456789", idempotency_key: expect.any(String) }), { timeout: 5000 });
     expect(m.conTotp).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(m.toastOk).toHaveBeenCalledWith("Pago registrado", { description: expect.stringMatching(/^Café Luna vence el 31 ene/) }), { timeout: 5000 });
     expect(m.detalle).toHaveBeenCalledTimes(2);
@@ -155,6 +155,36 @@ describe("Staff → registrar pago", () => {
     expect(m.pago).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(m.detalle).toHaveBeenCalledTimes(2), { timeout: 5000 });
     expect(m.toastOk).not.toHaveBeenCalled();
+  });
+
+  it("reintento tras error de red: misma llave (no suma dos veces); otro pago u otros datos: llave nueva", async () => {
+    // Careo del comité (2026-12-09, Claude X-01): el backend devuelve el mismo resultado para la misma llave.
+    m.pago.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    pinta();
+    await abierto();
+    llenarPago("299", "SPEI 1");
+    fireEvent.click(within(await confirmarPago()).getByText("Sí, registrar"));
+    await waitFor(() => expect(m.toastError).toHaveBeenCalled(), { timeout: 5000 });
+    await waitFor(() => expect(m.detalle).toHaveBeenCalledTimes(2), { timeout: 5000 });
+    fireEvent.click(within(await confirmarPago()).getByText("Sí, registrar"));
+    await waitFor(() => expect(m.toastOk).toHaveBeenCalledTimes(1), { timeout: 5000 });
+    const llave = (i: number) => (m.pago.mock.calls[i]?.[1] as { idempotency_key: string }).idempotency_key;
+    expect(llave(0)).toMatch(/^[A-Za-z0-9:_.-]{8,100}$/);
+    expect(llave(1)).toBe(llave(0));
+
+    llenarPago("299", "SPEI 1");
+    fireEvent.click(within(await confirmarPago()).getByText("Sí, registrar"));
+    await waitFor(() => expect(m.toastOk).toHaveBeenCalledTimes(2), { timeout: 5000 });
+    expect(llave(2)).not.toBe(llave(0));
+
+    m.pago.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    llenarPago("299", "SPEI 2");
+    fireEvent.click(within(await confirmarPago()).getByText("Sí, registrar"));
+    await waitFor(() => expect(m.toastError).toHaveBeenCalledTimes(2), { timeout: 5000 });
+    llenarPago("300", "SPEI 2");
+    fireEvent.click(within(await confirmarPago()).getByText("Sí, registrar"));
+    await waitFor(() => expect(m.toastOk).toHaveBeenCalledTimes(3), { timeout: 5000 });
+    expect(llave(4)).not.toBe(llave(3));
   });
 
   it("TOTP cancelado: no dice nada ni recarga", async () => {
