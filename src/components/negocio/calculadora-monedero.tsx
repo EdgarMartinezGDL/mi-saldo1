@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
+import { AvisoMonto } from "@/components/aviso-monto";
 import { Label } from "@/components/ui/label";
 import { ApiError } from "@/lib/api/client";
 import { aCentavos, pesos } from "@/lib/api/formato";
@@ -60,7 +61,8 @@ export function CalculadoraMonedero({ factor }: { factor: string | null }) {
       )}
       <div className="mt-4 flex flex-col gap-2">
         <Label htmlFor="otro-monto" className="text-base">Otro monto (opcional)</Label>
-        <Input id="otro-monto" inputMode="decimal" value={otro} onChange={(e) => setOtro(e.target.value.replace(/[^\d.]/g, ""))} placeholder="150" className="h-12 text-base" />
+        <Input id="otro-monto" inputMode="decimal" value={otro} onChange={(e) => setOtro(e.target.value.replace(/[^\d.]/g, ""))} placeholder="150" className="h-12 text-base" aria-describedby="otro-monto-aviso" />
+        <AvisoMonto id="otro-monto-aviso" texto={otro} />
       </div>
     </div>
   );

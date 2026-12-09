@@ -230,6 +230,15 @@ describe("Movimientos: límites de ajustes manuales", () => {
     expect(m.config).toHaveBeenCalledTimes(2);
   });
 
+  it("B-18: un límite en pesos con más de 2 decimales lo explica y no deja guardar", async () => {
+    pinta();
+    fireEvent.click(await screen.findByText("Editar", {}, { timeout: 5000 }));
+    fireEvent.click(screen.getAllByRole("switch")[0]!);
+    fireEvent.change(screen.getByPlaceholderText("$0.00"), { target: { value: "500.505" } });
+    expect(screen.getByRole("status")).toHaveTextContent("Máximo 2 decimales. Para miles usa coma: 1,500");
+    expect(screen.getByText("Guardar límites").closest("button")).toBeDisabled();
+  });
+
   it("un límite en 0 no se puede guardar", async () => {
     pinta();
     fireEvent.click(await screen.findByText("Editar", {}, { timeout: 5000 }));

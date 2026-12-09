@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AvisoMonto } from "@/components/aviso-monto";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -266,8 +267,9 @@ export function DetalleNegocio({
               </div>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="p-monto">Monto recibido</Label>
-                <Input id="p-monto" inputMode="decimal" placeholder="299.00" className="h-11" value={monto}
+                <Input id="p-monto" inputMode="decimal" placeholder="299.00" className="h-11" value={monto} aria-describedby="p-monto-aviso"
                   onChange={(e) => setMonto(e.target.value.replace(/[^\d.,]/g, ""))} />
+                <AvisoMonto id="p-monto-aviso" texto={monto} />
               </div>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="p-ref">Referencia del pago</Label>

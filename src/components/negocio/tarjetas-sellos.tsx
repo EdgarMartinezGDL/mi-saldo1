@@ -7,6 +7,7 @@ import { Chip, Confirmar, errorOperacion } from "@/components/negocio/operacion-
 import { useConTotp } from "@/components/totp-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AvisoMonto } from "@/components/aviso-monto";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -244,7 +245,8 @@ function Campos({ t, onGuardada, limite }: { t: TarjetaConfig | null; onGuardada
         {tipo === "por_monto" && (
           <div className="mt-2 flex flex-col gap-2">
             <Label htmlFor="t-monto" className="text-base">Un sello por cada (pesos)</Label>
-            <Input id="t-monto" inputMode="decimal" disabled={!!t} value={monto} onChange={(e) => setMonto(e.target.value.replace(/[^\d.]/g, ""))} placeholder="100" className={campo} />
+            <Input id="t-monto" inputMode="decimal" disabled={!!t} value={monto} onChange={(e) => setMonto(e.target.value.replace(/[^\d.]/g, ""))} placeholder="100" className={campo} aria-describedby="t-monto-aviso" />
+            <AvisoMonto id="t-monto-aviso" texto={monto} />
           </div>
         )}
       </fieldset>

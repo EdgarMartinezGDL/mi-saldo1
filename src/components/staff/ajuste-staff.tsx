@@ -5,6 +5,7 @@ import { Cargando } from "@/components/requiere-sesion";
 import { useConTotp } from "@/components/totp-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AvisoMonto } from "@/components/aviso-monto";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -156,7 +157,9 @@ export function AjusteStaff({ negocioId, personaId, onCerrar }: { negocioId: str
                     <Button size="lg" variant={signo === -1 ? "default" : "secondary"} onClick={() => setSigno(-1)}><Minus className="size-5" /> Restar</Button>
                   </div>
                   <Input inputMode={esSaldo ? "decimal" : "numeric"} placeholder={esSaldo ? "Cantidad en pesos" : "Sellos (1 a 1000)"} className="h-12 text-base" disabled={!objetivo}
+                    aria-describedby={esSaldo ? "as-cantidad-aviso" : undefined}
                     value={cantidad} onChange={(e) => setCantidad(esSaldo ? e.target.value.replace(/[^\d.,]/g, "") : e.target.value.replace(/\D/g, "").slice(0, 4))} />
+                  {esSaldo && <AvisoMonto id="as-cantidad-aviso" texto={cantidad} />}
                 </div>
                 <CampoTexto etiqueta="3. Motivo" ayuda="El cliente y el dueño lo leen" valor={motivo} onChange={setMotivo} />
                 <div className="flex flex-col gap-1.5">

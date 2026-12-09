@@ -114,6 +114,17 @@ describe("Staff → detalle: carga", () => {
 });
 
 describe("Staff → registrar pago", () => {
+  it("B-18: '1.500' (¿mil quinientos?) se explica junto al campo y no deja registrar", async () => {
+    pinta();
+    await abierto();
+    llenarPago("1.500", "SPEI 1");
+    expect(within(hoja()).getByRole("status")).toHaveTextContent("Máximo 2 decimales. Para miles usa coma: 1,500");
+    expect(botonPago()).toBeDisabled();
+    llenarPago("1,500", "SPEI 1");
+    expect(within(hoja()).queryByRole("status")).toBeNull();
+    expect(botonPago()).toBeEnabled();
+  });
+
   it("manda meses, centavos y referencia con TOTP; la confirmación lo dice todo; luego recarga y limpia", async () => {
     pinta();
     await abierto();

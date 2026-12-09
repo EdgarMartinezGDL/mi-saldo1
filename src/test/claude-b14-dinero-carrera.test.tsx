@@ -155,4 +155,18 @@ describe("B-14: aprobar reclamación con una respuesta vieja en camino", () => {
     expect(screen.queryByRole("alertdialog")).toBeNull();
     expect(m.aprobar).not.toHaveBeenCalled();
   });
+
+  it("B-18: aprobar con una cantidad de más de 2 decimales lo explica y no deja aprobar", async () => {
+    const a = rec("rA", "R-000A", "Ana");
+    m.lista.mockResolvedValue({ reclamaciones: [a], siguiente: null });
+    m.detalleRec.mockResolvedValue({ reclamacion: a, historial: { movimientos: [], siguiente: null } });
+    render(<QueryClientProvider client={new QueryClient()}><Reclamaciones /></QueryClientProvider>);
+    fireEvent.click(await screen.findByText("R-000A", {}, { timeout: 5000 }));
+    await screen.findByText("Reclamación R-000A", {}, { timeout: 5000 });
+    const hoja = screen.getByRole("dialog");
+    fireEvent.click(within(hoja).getByText("Aprobar"));
+    fireEvent.change(within(hoja).getByLabelText("Cantidad a abonar (pesos)"), { target: { value: "250.505" } });
+    expect(within(hoja).getByRole("status")).toHaveTextContent("Máximo 2 decimales. Para miles usa coma: 1,500");
+    expect(within(hoja).getByText("Aprobar", { selector: "button" })).toBeDisabled();
+  });
 });

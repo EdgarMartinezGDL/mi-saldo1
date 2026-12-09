@@ -39,6 +39,13 @@ describe("CalculadoraMonedero", () => {
     expect(cuerpos()).toContainEqual({ factor_cashback: "10", montos_centavos: [12350] });
     expect(screen.getByText("$12.35")).toBeInTheDocument();
   });
+
+  it("B-18: 'Otro monto' con más de 2 decimales lo dice y no consulta", async () => {
+    render(<CalculadoraMonedero factor="10" />);
+    await screen.findByText("Si tu cliente compra…", {}, { timeout: 5000 });
+    fireEvent.change(screen.getByLabelText("Otro monto (opcional)"), { target: { value: "123.456" } });
+    expect(screen.getByRole("status")).toHaveTextContent("Máximo 2 decimales. Para miles usa coma: 1,500");
+  });
   it("descarta la respuesta vieja si el porcentaje cambió mientras llegaba", async () => {
     let soltarViejo: (() => void) | undefined;
     m.api.mockImplementation((_p: string, { body }: { body: Cuerpo }) => body.factor_cashback === "5"

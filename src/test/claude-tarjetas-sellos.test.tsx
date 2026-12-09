@@ -49,6 +49,17 @@ describe("Tarjetas de sellos", () => {
     escribir("t-monto", "150");
     expect(boton("Crear tarjeta")).toBeEnabled();
   });
+
+  it("B-18: el monto por sello con más de 2 decimales se explica junto al campo", async () => {
+    render(<TarjetasSellos cfg={cfg()} />);
+    fireEvent.click(boton(/Nueva tarjeta/));
+    await screen.findByText("Crear tarjeta", {}, { timeout: 5000 });
+    escribir("t-nombre", "Café"); escribir("t-premio", "1 café"); escribir("t-sellos", "10");
+    fireEvent.click(boton("Uno por cada $…"));
+    escribir("t-monto", "99.999");
+    expect(screen.getByRole("status")).toHaveTextContent("Máximo 2 decimales. Para miles usa coma: 1,500");
+    expect(boton("Crear tarjeta")).toBeDisabled();
+  });
   it("crear manda meses × 30 días y el tipo; la confirmación resume la regla", async () => {
     m.crear.mockResolvedValue(tarjeta({ tarjeta_digital_id: "t9", nombre: "Corte" }));
     render(<TarjetasSellos cfg={cfg()} />);

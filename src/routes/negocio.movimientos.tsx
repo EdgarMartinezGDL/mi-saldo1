@@ -11,6 +11,7 @@ import { BotonesEdicion, useModoEdicion, VistaLectura } from "@/components/secci
 import { useConTotp } from "@/components/totp-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AvisoMonto } from "@/components/aviso-monto";
 import { Switch } from "@/components/ui/switch";
 import { guardarArchivo, telefonoE164 } from "@/lib/api/client";
 import { empleados } from "@/lib/api/dueno";
@@ -311,9 +312,11 @@ function FormLimites({ guardadoInicial, recargar }: { guardadoInicial: Record<Ll
                     placeholder={l.pesos ? "$0.00" : "0"}
                     className="h-12 text-base"
                     value={v}
+                    aria-describedby={l.pesos ? `lim-${l.llave}-aviso` : undefined}
                     onChange={(e) => setForm({ ...form, [l.llave]: l.pesos ? e.target.value.replace(/[^\d.,]/g, "") : e.target.value.replace(/\D/g, "") })}
                   />
                 )}
+                {v !== null && l.pesos && <AvisoMonto id={`lim-${l.llave}-aviso`} texto={v} />}
               </div>
             );
           })}

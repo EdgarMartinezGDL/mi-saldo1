@@ -9,6 +9,7 @@ import { Cargando } from "@/components/requiere-sesion";
 import { useConTotp } from "@/components/totp-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AvisoMonto } from "@/components/aviso-monto";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ApiError } from "@/lib/api/client";
@@ -263,10 +264,12 @@ function Detalle({ id, onCerrar, onResuelta }: { id: string | null; onCerrar: ()
                           inputMode={esSaldo(r) ? "decimal" : "numeric"}
                           className="h-12 text-base"
                           value={cantidad}
+                          aria-describedby={esSaldo(r) ? "rec-cantidad-aviso" : undefined}
                           onChange={(e) => setCantidad(esSaldo(r) ? e.target.value.replace(/[^\d.,]/g, "") : e.target.value.replace(/\D/g, ""))}
                         />
                       </label>
                     )}
+                    {accion === "aprobar" && esSaldo(r) && <AvisoMonto id="rec-cantidad-aviso" texto={cantidad} />}
                     <CampoTexto
                       etiqueta={accion === "aprobar" ? "Nota (opcional)" : accion === "rechazar" ? "Nota" : "Motivo"}
                       ayuda={accion === "cancelar" ? "No se le avisa al cliente" : "El cliente la leerá"}

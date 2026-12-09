@@ -3,6 +3,7 @@ import { Minus, Plus } from "lucide-react";
 import { CampoTexto, Confirmar, errorOperacion } from "@/components/negocio/operacion-ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AvisoMonto } from "@/components/aviso-monto";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useConTotp } from "@/components/totp-provider";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -141,8 +142,10 @@ export function AjusteManual({ ficha, telefono, abierto, onAbierto, onHecho }: {
                     className="h-12 text-base"
                     disabled={!objetivo}
                     value={cantidad}
+                    aria-describedby={esSaldo ? "am-cantidad-aviso" : undefined}
                     onChange={(e) => setCantidad(esSaldo ? e.target.value.replace(/[^\d.,]/g, "") : e.target.value.replace(/\D/g, "").slice(0, 4))}
                   />
+                  {esSaldo && <AvisoMonto id="am-cantidad-aviso" texto={cantidad} />}
                 </div>
                 <CampoTexto etiqueta="3. Motivo" ayuda="El cliente lo recibe por WhatsApp" valor={motivo} onChange={setMotivo} />
                 <Button size="lg" disabled={!listo} onClick={() => setConfirmar(true)}>Continuar</Button>

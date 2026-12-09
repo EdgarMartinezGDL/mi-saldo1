@@ -21,6 +21,17 @@ export const aCentavos = (texto: string) => {
   return Number.isFinite(n) && n > 0 ? Math.round(n * 100) : 0;
 };
 
+/**
+ * Committee review (2026-12-09, B-18): why a typed amount is invalid, or null when it is empty or valid.
+ * Shown next to the field instead of leaving the button disabled without a reason.
+ */
+export const avisoMonto = (texto: string): string | null => {
+  const t = texto.trim();
+  if (!t || aCentavos(t) > 0) return null;
+  if (/\.\d{3,}$/.test(t)) return "Máximo 2 decimales. Para miles usa coma: 1,500";
+  return "Escribe un monto mayor que $0, por ejemplo 250.50 o 1,500";
+};
+
 /** Visual recency only; device time never authorizes business operations. */
 export function esClienteNuevo(clienteDesde: string, ahora = new Date()): boolean {
   const diferencia = ahora.getTime() - new Date(clienteDesde).getTime();

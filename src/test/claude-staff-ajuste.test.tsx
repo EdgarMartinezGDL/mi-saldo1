@@ -45,6 +45,13 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("Staff → Ajustar", () => {
+  it("B-18: un monto con más de 2 decimales se explica junto al campo y no deja continuar", async () => {
+    pinta();
+    await llenar("Saldo", "Sumar", "250.505", "Error de captura");
+    expect(hoja().getByRole("status")).toHaveTextContent("Máximo 2 decimales. Para miles usa coma: 1,500");
+    expect(hoja().getByText("Continuar").closest("button")).toBeDisabled();
+  });
+
   it("muestra saldo, tarjetas y ajustes recientes; una tarjeta repetida se ofrece una vez (la abierta)", async () => {
     pinta();
     expect(await screen.findByText("Juan Pérez en Café Luna. El dueño siempre recibe un aviso.", {}, { timeout: 5000 })).toBeInTheDocument();

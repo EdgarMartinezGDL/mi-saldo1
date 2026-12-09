@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import type { ConfiguracionNegocio } from "@/lib/api/caja";
-import { aCentavos, fechaCorta, instante, pesos } from "@/lib/api/formato";
+import { aCentavos, fechaCorta, instante, pesos, avisoMonto } from "@/lib/api/formato";
 import {
   configReferidos,
   guardarConfigReferidos,
@@ -101,8 +101,8 @@ function Formulario({ cfg, rc }: { cfg: ConfiguracionNegocio; rc: ConfigReferido
   const cant = Number(valores.cantidad);
   const t = Number(valores.tope);
   const error =
-    min <= 0 ? "Escribe la compra mínima del cliente nuevo." :
-    valores.modulo === "monedero" && premio <= 0 ? "Escribe el monto del premio." :
+    min <= 0 ? (avisoMonto(valores.minimo) ? `Compra mínima: ${avisoMonto(valores.minimo)}` : "Escribe la compra mínima del cliente nuevo.") :
+    valores.modulo === "monedero" && premio <= 0 ? (avisoMonto(valores.montoPremio) ? `Premio: ${avisoMonto(valores.montoPremio)}` : "Escribe el monto del premio.") :
     valores.modulo === "tarjetas_sellos" && (!Number.isInteger(cant) || cant < 1 || cant > 100) ? "Los sellos del premio van de 1 a 100." :
     valores.modulo === "tarjetas_sellos" && !activas.some((x) => x.tarjeta_digital_id === valores.tarjeta) ? "Elige una tarjeta activa." :
     !Number.isInteger(t) || t < 1 || t > 100 ? "El máximo de premios al mes va de 1 a 100." : null;

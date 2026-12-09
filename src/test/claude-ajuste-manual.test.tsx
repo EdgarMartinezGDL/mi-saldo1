@@ -55,6 +55,15 @@ describe("AjusteManual", () => {
     cantidad("0"); expect(continuar()).toBeDisabled();
     cantidad("10"); motivo("  Err  "); expect(continuar()).toBeDisabled();
   });
+  it("B-18: con más de 2 decimales dice por qué no deja continuar; al corregir, el aviso se va", () => {
+    montar(); llenarSaldo("Sumar", "1.999");
+    expect(continuar()).toBeDisabled();
+    expect(screen.getByRole("status")).toHaveTextContent("Máximo 2 decimales. Para miles usa coma: 1,500");
+    expect(screen.getByPlaceholderText("Cantidad en pesos")).toHaveAttribute("aria-describedby", screen.getByRole("status").id);
+    cantidad("1,500");
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(continuar()).toBeEnabled();
+  });
   it("restar saldo manda centavos negativos, confirma con el texto exacto y muestra el saldo nuevo", async () => {
     m.monedero.mockResolvedValue(ok({ aplicado: -1250, saldo_centavos: 3750 }));
     montar(); llenarSaldo("Restar", "12.50", "  Cobro doble en caja  ");
