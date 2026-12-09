@@ -57,7 +57,7 @@ describe("Tarjetas de sellos", () => {
     escribir("t-nombre", "Café"); escribir("t-premio", "1 café"); escribir("t-sellos", "10");
     fireEvent.click(boton("Uno por cada $…"));
     escribir("t-monto", "99.999");
-    expect(screen.getByRole("status")).toHaveTextContent("Máximo 2 decimales. Para miles usa coma: 1,500");
+    expect(screen.getByText("Máximo 2 decimales. Para miles usa coma: 1,500")).toHaveAttribute("role", "status");
     expect(boton("Crear tarjeta")).toBeDisabled();
   });
   it("crear manda meses × 30 días y el tipo; la confirmación resume la regla", async () => {

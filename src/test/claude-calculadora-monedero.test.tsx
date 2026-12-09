@@ -44,7 +44,7 @@ describe("CalculadoraMonedero", () => {
     render(<CalculadoraMonedero factor="10" />);
     await screen.findByText("Si tu cliente compra…", {}, { timeout: 5000 });
     fireEvent.change(screen.getByLabelText("Otro monto (opcional)"), { target: { value: "123.456" } });
-    expect(screen.getByRole("status")).toHaveTextContent("Máximo 2 decimales. Para miles usa coma: 1,500");
+    expect(screen.getByText("Máximo 2 decimales. Para miles usa coma: 1,500")).toHaveAttribute("role", "status");
   });
   it("descarta la respuesta vieja si el porcentaje cambió mientras llegaba", async () => {
     let soltarViejo: (() => void) | undefined;

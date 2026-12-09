@@ -235,7 +235,8 @@ describe("Movimientos: límites de ajustes manuales", () => {
     fireEvent.click(await screen.findByText("Editar", {}, { timeout: 5000 }));
     fireEvent.click(screen.getAllByRole("switch")[0]!);
     fireEvent.change(screen.getByPlaceholderText("$0.00"), { target: { value: "500.505" } });
-    expect(screen.getByRole("status")).toHaveTextContent("Máximo 2 decimales. Para miles usa coma: 1,500");
+    // Por texto: con la máquina cargada, el "Cargando…" de la lista (también role="status") puede seguir en pantalla.
+    expect(screen.getByText("Máximo 2 decimales. Para miles usa coma: 1,500")).toHaveAttribute("role", "status");
     expect(screen.getByText("Guardar límites").closest("button")).toBeDisabled();
   });
 
