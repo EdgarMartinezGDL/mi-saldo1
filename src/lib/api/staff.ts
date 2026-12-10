@@ -126,7 +126,7 @@ export interface DetalleNegocioStaff extends PlanDetalle {
 
 export const detalleNegocioStaff = (id: string) => api<DetalleNegocioStaff>(`/api/staff/negocios/${encodeURIComponent(id)}`);
 export const registrarPagoMembresia = (id: string, body: { meses: number; monto_centavos: number; referencia_pago: string; idempotency_key: string }) =>
-  api<MembresiaStaff>(`/api/staff/negocios/${encodeURIComponent(id)}/membresia/extension`, { method: "POST", body });
+  api<MembresiaStaff & { repetida: boolean }>(`/api/staff/negocios/${encodeURIComponent(id)}/membresia/extension`, { method: "POST", body });
 export const extenderPrueba = (id: string, dias: number) =>
   api<MembresiaStaff>(`/api/staff/negocios/${encodeURIComponent(id)}/prueba/extension`, { method: "POST", body: { dias } });
 

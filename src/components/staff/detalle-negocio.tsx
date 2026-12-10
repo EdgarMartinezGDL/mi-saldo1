@@ -44,6 +44,7 @@ const MSG_PAGO: Record<string, string> = {
   referencia_invalida: "La referencia debe tener hasta 150 caracteres.",
   sin_permiso: "Solo un administrador de Staff puede registrar pagos.",
   no_encontrado: "Este negocio ya no existe.",
+  idempotency_conflicto: "Ese pago ya se registró con otros datos. Revisa el historial antes de registrar otro.",
 };
 const MSG_PRUEBA: Record<string, string> = {
   ya_pago: "Este negocio ya pagó alguna vez: registra un pago en lugar de extender la prueba.",
@@ -167,9 +168,15 @@ export function DetalleNegocio({
       const idempotency_key = llavePago.para([d.negocio_id, datos]);
       const r = await conTotp(() => registrarPagoMembresia(d.negocio_id, { ...datos, idempotency_key }));
       llavePago.terminar();
-      toast.success("Pago registrado", {
-        description: `${d.nombre_comercial} vence el ${fechaCorta(r.fecha_vencimiento)}. Avisamos al dueño por WhatsApp.`,
-      });
+      // Careo del anexo del 09-dic (P3): la misma llave ya estaba registrada; no se sumó nada ni se avisó otra vez.
+      if (r.repetida)
+        toast.info("Este pago ya estaba registrado; no se aplicó otra vez", {
+          description: `${d.nombre_comercial} vence el ${fechaCorta(r.fecha_vencimiento)}.`,
+        });
+      else
+        toast.success("Pago registrado", {
+          description: `${d.nombre_comercial} vence el ${fechaCorta(r.fecha_vencimiento)}. Avisamos al dueño por WhatsApp.`,
+        });
       setMeses("1");
       setMonto("");
       setRef("");

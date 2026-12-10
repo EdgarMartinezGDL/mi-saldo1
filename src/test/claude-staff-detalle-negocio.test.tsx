@@ -13,9 +13,10 @@ const m = vi.hoisted(() => ({
   verAuditoria: vi.fn(),
   toastOk: vi.fn(),
   toastError: vi.fn(),
+  toastInfo: vi.fn(),
   admin: true,
 }));
-vi.mock("sonner", () => ({ toast: { success: m.toastOk, error: m.toastError } }));
+vi.mock("sonner", () => ({ toast: { success: m.toastOk, error: m.toastError, info: m.toastInfo } }));
 vi.mock("@/components/totp-provider", () => ({ useConTotp: () => m.conTotp }));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => true }));
 vi.mock("@/components/staff/comun", () => ({ useNivelStaff: () => ({ esAdmin: m.admin }), useStaffNav: () => ({ verAuditoria: m.verAuditoria }) }));
@@ -196,6 +197,31 @@ describe("Staff → registrar pago", () => {
     fireEvent.click(within(await confirmarPago()).getByText("Sí, registrar"));
     await waitFor(() => expect(m.toastOk).toHaveBeenCalledTimes(3), { timeout: 5000 });
     expect(llave(4)).not.toBe(llave(3));
+  });
+
+  it("P3 (careo del 09-dic): si el backend dice 'repetida', avisa que no se aplicó otra vez; el siguiente pago lleva llave nueva", async () => {
+    m.pago.mockResolvedValueOnce({ fecha_vencimiento: "2027-01-31", repetida: true });
+    pinta();
+    await abierto();
+    llenarPago("299", "SPEI 1");
+    fireEvent.click(within(await confirmarPago()).getByText("Sí, registrar"));
+    await waitFor(() => expect(m.toastInfo).toHaveBeenCalledWith("Este pago ya estaba registrado; no se aplicó otra vez", { description: expect.stringMatching(/^Café Luna vence el 31 ene/) }), { timeout: 5000 });
+    expect(m.toastOk).not.toHaveBeenCalled();
+    await waitFor(() => expect(m.detalle).toHaveBeenCalledTimes(2), { timeout: 5000 });
+    llenarPago("299", "SPEI 1");
+    fireEvent.click(within(await confirmarPago()).getByText("Sí, registrar"));
+    await waitFor(() => expect(m.toastOk).toHaveBeenCalledTimes(1), { timeout: 5000 });
+    const llave = (i: number) => (m.pago.mock.calls[i]?.[1] as { idempotency_key: string }).idempotency_key;
+    expect(llave(1)).not.toBe(llave(0));
+  });
+
+  it("P3: 'idempotency_conflicto' tiene texto propio", async () => {
+    m.pago.mockRejectedValueOnce(new ApiError(409, { codigo: "idempotency_conflicto" }));
+    pinta();
+    await abierto();
+    llenarPago("299", "SPEI 1");
+    fireEvent.click(within(await confirmarPago()).getByText("Sí, registrar"));
+    await waitFor(() => expect(m.toastError).toHaveBeenCalledWith("Ese pago ya se registró con otros datos. Revisa el historial antes de registrar otro."), { timeout: 5000 });
   });
 
   it("TOTP cancelado: no dice nada ni recarga", async () => {
