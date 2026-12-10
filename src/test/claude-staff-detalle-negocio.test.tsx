@@ -119,7 +119,7 @@ describe("Staff → registrar pago", () => {
     pinta();
     await abierto();
     llenarPago("1.500", "SPEI 1");
-    expect(within(hoja()).getByText("Máximo 2 decimales. Para miles usa coma: 1,500")).toHaveAttribute("role", "status");
+    expect(within(hoja()).getByText("Máximo 2 decimales. Si son miles, usa coma: 1,500.00")).toHaveAttribute("role", "status");
     expect(botonPago()).toBeDisabled();
     llenarPago("1,500", "SPEI 1");
     expect(within(hoja()).queryByText(/^Máximo 2 decimales/)).toBeNull();

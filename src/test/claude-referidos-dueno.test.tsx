@@ -71,10 +71,21 @@ describe("Recomienda y gana: configuración", () => {
     fireEvent.click(await screen.findByText("Editar", {}, { timeout: 5000 }));
     fireEvent.click(screen.getByRole("switch"));
     fireEvent.change(screen.getByLabelText("Compra mínima del cliente nuevo (pesos)"), { target: { value: "200.505" } });
-    expect(screen.getByText("Compra mínima: Máximo 2 decimales. Para miles usa coma: 1,500")).toBeInTheDocument();
+    expect(screen.getByText("Compra mínima: Máximo 2 decimales. Si son miles, usa coma: 200,505.00")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Compra mínima del cliente nuevo (pesos)"), { target: { value: "200.50" } });
     fireEvent.change(screen.getByLabelText("Monto del premio en pesos"), { target: { value: "1.500" } });
-    expect(screen.getByText("Premio: Máximo 2 decimales. Para miles usa coma: 1,500")).toBeInTheDocument();
+    expect(screen.getByText("Premio: Máximo 2 decimales. Si son miles, usa coma: 1,500.00")).toBeInTheDocument();
+  });
+
+  it("P2 (careo del 09-dic): compra mínima y premio aceptan la coma de miles", async () => {
+    pinta();
+    fireEvent.click(await screen.findByText("Editar", {}, { timeout: 5000 }));
+    fireEvent.click(screen.getByRole("switch"));
+    fireEvent.change(screen.getByLabelText("Compra mínima del cliente nuevo (pesos)"), { target: { value: "$1,500" } });
+    fireEvent.change(screen.getByLabelText("Monto del premio en pesos"), { target: { value: "1,000.50" } });
+    expect(screen.getByLabelText("Compra mínima del cliente nuevo (pesos)")).toHaveValue("1,500");
+    expect(screen.getByLabelText("Monto del premio en pesos")).toHaveValue("1,000.50");
+    expect(screen.queryByText(/^Compra mínima: |^Premio: /)).toBeNull();
   });
 
   it("activar con premio en saldo: manda centavos y tope, con TOTP; avisa y actualiza el asistente", async () => {

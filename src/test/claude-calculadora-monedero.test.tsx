@@ -33,18 +33,31 @@ describe("CalculadoraMonedero", () => {
   it("'Otro monto' agrega su fila con una segunda consulta", async () => {
     render(<CalculadoraMonedero factor="10" />);
     await screen.findByText("Si tu cliente compra…", {}, { timeout: 5000 });
-    fireEvent.change(screen.getByLabelText("Otro monto (opcional)"), { target: { value: "1,2a3.5" } });
-    expect(screen.getByLabelText("Otro monto (opcional)")).toHaveValue("123.5");
-    await screen.findByText("$123.50", {}, { timeout: 5000 });
-    expect(cuerpos()).toContainEqual({ factor_cashback: "10", montos_centavos: [12350] });
-    expect(screen.getByText("$12.35")).toBeInTheDocument();
+    // P2 (careo del 09-dic, Gemini Y-01): la coma de miles se queda; las letras no.
+    fireEvent.change(screen.getByLabelText("Otro monto (opcional)"), { target: { value: "1,2a34.5" } });
+    expect(screen.getByLabelText("Otro monto (opcional)")).toHaveValue("1,234.5");
+    await screen.findByText("$1,234.50", {}, { timeout: 5000 });
+    expect(cuerpos()).toContainEqual({ factor_cashback: "10", montos_centavos: [123450] });
+    expect(screen.getByText("$123.45")).toBeInTheDocument();
   });
 
   it("B-18: 'Otro monto' con más de 2 decimales lo dice y no consulta", async () => {
     render(<CalculadoraMonedero factor="10" />);
     await screen.findByText("Si tu cliente compra…", {}, { timeout: 5000 });
-    fireEvent.change(screen.getByLabelText("Otro monto (opcional)"), { target: { value: "123.456" } });
-    expect(screen.getByText("Máximo 2 decimales. Para miles usa coma: 1,500")).toHaveAttribute("role", "status");
+    const consultas = m.api.mock.calls.length;
+    // P5 (careo del 09-dic, Claude Y-09): comprobar de verdad que no consulta, sin esperar a ciegas.
+    vi.useFakeTimers();
+    try {
+      fireEvent.change(screen.getByLabelText("Otro monto (opcional)"), { target: { value: "123.4567" } });
+      await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
+      expect(m.api).toHaveBeenCalledTimes(consultas);
+      expect(screen.getByText("Máximo 2 decimales, por ejemplo 250.50")).toHaveAttribute("role", "status");
+      fireEvent.change(screen.getByLabelText("Otro monto (opcional)"), { target: { value: "123.45" } });
+      await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
+      expect(m.api).toHaveBeenCalledTimes(consultas + 2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
   it("descarta la respuesta vieja si el porcentaje cambió mientras llegaba", async () => {
     let soltarViejo: (() => void) | undefined;

@@ -61,7 +61,7 @@ export function CalculadoraMonedero({ factor }: { factor: string | null }) {
       )}
       <div className="mt-4 flex flex-col gap-2">
         <Label htmlFor="otro-monto" className="text-base">Otro monto (opcional)</Label>
-        <Input id="otro-monto" inputMode="decimal" value={otro} onChange={(e) => setOtro(e.target.value.replace(/[^\d.]/g, ""))} placeholder="150" className="h-12 text-base" aria-describedby="otro-monto-aviso" />
+        <Input id="otro-monto" inputMode="decimal" value={otro} onChange={(e) => setOtro(e.target.value.replace(/[^\d.,]/g, ""))} placeholder="150" className="h-12 text-base" aria-describedby="otro-monto-aviso" />
         <AvisoMonto id="otro-monto-aviso" texto={otro} />
       </div>
     </div>

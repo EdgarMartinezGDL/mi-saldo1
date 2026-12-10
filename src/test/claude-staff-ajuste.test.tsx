@@ -48,7 +48,7 @@ describe("Staff → Ajustar", () => {
   it("B-18: un monto con más de 2 decimales se explica junto al campo y no deja continuar", async () => {
     pinta();
     await llenar("Saldo", "Sumar", "250.505", "Error de captura");
-    expect(hoja().getByText("Máximo 2 decimales. Para miles usa coma: 1,500")).toHaveAttribute("role", "status");
+    expect(hoja().getByText("Máximo 2 decimales. Si son miles, usa coma: 250,505.00")).toHaveAttribute("role", "status");
     expect(hoja().getByText("Continuar").closest("button")).toBeDisabled();
   });
 

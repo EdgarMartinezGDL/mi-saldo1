@@ -147,7 +147,7 @@ function Formulario({ cfg, rc }: { cfg: ConfiguracionNegocio; rc: ConfigReferido
             {!valores.activo && rc.activo && <p className="text-sm text-muted-foreground">Las recomendaciones pendientes se respetan hasta que venzan</p>}
             <div className="flex flex-col gap-2">
               <Label htmlFor="r-min" className="text-base">Compra mínima del cliente nuevo (pesos)</Label>
-              <Input id="r-min" inputMode="decimal" value={valores.minimo} onChange={(e) => set("minimo", e.target.value.replace(/[^\d.]/g, ""))} placeholder="200" className={campo} />
+              <Input id="r-min" inputMode="decimal" value={valores.minimo} onChange={(e) => set("minimo", e.target.value.replace(/[^\d.,]/g, ""))} placeholder="200" className={campo} />
             </div>
             <div className="flex flex-col gap-2">
               <span className="text-base font-medium">Premio para quien recomienda</span>
@@ -157,7 +157,7 @@ function Formulario({ cfg, rc }: { cfg: ConfiguracionNegocio; rc: ConfigReferido
                 opciones={[...(conMonedero ? ([["monedero", "Saldo"]] as [typeof valores.modulo, string][]) : []), ...(activas.length ? ([["tarjetas_sellos", "Sellos"]] as [typeof valores.modulo, string][]) : [])]}
               />
               {valores.modulo === "monedero" ? (
-                <Input aria-label="Monto del premio en pesos" inputMode="decimal" value={valores.montoPremio} onChange={(e) => set("montoPremio", e.target.value.replace(/[^\d.]/g, ""))} placeholder="50" className={campo} />
+                <Input aria-label="Monto del premio en pesos" inputMode="decimal" value={valores.montoPremio} onChange={(e) => set("montoPremio", e.target.value.replace(/[^\d.,]/g, ""))} placeholder="50" className={campo} />
               ) : (
                 <div className="grid gap-2 sm:grid-cols-2">
                   <Input aria-label="Cantidad de sellos" inputMode="numeric" value={valores.cantidad} onChange={(e) => set("cantidad", e.target.value.replace(/\D/g, "").slice(0, 3))} placeholder="2" className={campo} />

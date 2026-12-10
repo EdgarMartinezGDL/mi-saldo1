@@ -245,7 +245,7 @@ function Campos({ t, onGuardada, limite }: { t: TarjetaConfig | null; onGuardada
         {tipo === "por_monto" && (
           <div className="mt-2 flex flex-col gap-2">
             <Label htmlFor="t-monto" className="text-base">Un sello por cada (pesos)</Label>
-            <Input id="t-monto" inputMode="decimal" disabled={!!t} value={monto} onChange={(e) => setMonto(e.target.value.replace(/[^\d.]/g, ""))} placeholder="100" className={campo} aria-describedby="t-monto-aviso" />
+            <Input id="t-monto" inputMode="decimal" disabled={!!t} value={monto} onChange={(e) => setMonto(e.target.value.replace(/[^\d.,]/g, ""))} placeholder="100" className={campo} aria-describedby="t-monto-aviso" />
             <AvisoMonto id="t-monto-aviso" texto={monto} />
           </div>
         )}
