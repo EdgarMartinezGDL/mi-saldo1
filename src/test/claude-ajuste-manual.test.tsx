@@ -58,8 +58,8 @@ describe("AjusteManual", () => {
   it("B-18: con más de 2 decimales dice por qué no deja continuar; al corregir, el aviso se va", () => {
     montar(); llenarSaldo("Sumar", "1.999");
     expect(continuar()).toBeDisabled();
-    expect(screen.getByText("Máximo 2 decimales. Si son miles, usa coma: 1,999.00")).toHaveAttribute("role", "status");
-    expect(screen.getByPlaceholderText("Cantidad en pesos")).toHaveAttribute("aria-describedby", screen.getByText("Máximo 2 decimales. Si son miles, usa coma: 1,999.00").id);
+    expect(screen.getByText("Máximo 2 decimales. Si es una cantidad de miles, usa coma: 1,500.00. Revisa la cantidad antes de continuar")).toHaveAttribute("role", "status");
+    expect(screen.getByPlaceholderText("Cantidad en pesos")).toHaveAttribute("aria-describedby", screen.getByText("Máximo 2 decimales. Si es una cantidad de miles, usa coma: 1,500.00. Revisa la cantidad antes de continuar").id);
     cantidad("1,500");
     expect(screen.queryByText(/^Máximo 2 decimales/)).toBeNull();
     expect(continuar()).toBeEnabled();

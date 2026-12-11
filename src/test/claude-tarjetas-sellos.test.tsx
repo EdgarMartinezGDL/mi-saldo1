@@ -57,7 +57,7 @@ describe("Tarjetas de sellos", () => {
     escribir("t-nombre", "Café"); escribir("t-premio", "1 café"); escribir("t-sellos", "10");
     fireEvent.click(boton("Uno por cada $…"));
     escribir("t-monto", "99.999");
-    expect(screen.getByText("Máximo 2 decimales. Si son miles, usa coma: 99,999.00")).toHaveAttribute("role", "status");
+    expect(screen.getByText("Máximo 2 decimales. Si es una cantidad de miles, usa coma: 1,500.00. Revisa la cantidad antes de continuar")).toHaveAttribute("role", "status");
     expect(boton("Crear tarjeta")).toBeDisabled();
   });
 

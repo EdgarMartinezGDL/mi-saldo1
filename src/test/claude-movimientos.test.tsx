@@ -236,7 +236,7 @@ describe("Movimientos: límites de ajustes manuales", () => {
     fireEvent.click(screen.getAllByRole("switch")[0]!);
     fireEvent.change(screen.getByPlaceholderText("$0.00"), { target: { value: "500.505" } });
     // Por texto: con la máquina cargada, el "Cargando…" de la lista (también role="status") puede seguir en pantalla.
-    expect(screen.getByText("Máximo 2 decimales. Si son miles, usa coma: 500,505.00")).toHaveAttribute("role", "status");
+    expect(screen.getByText("Máximo 2 decimales. Si es una cantidad de miles, usa coma: 1,500.00. Revisa la cantidad antes de continuar")).toHaveAttribute("role", "status");
     expect(screen.getByText("Guardar límites").closest("button")).toBeDisabled();
   });
 

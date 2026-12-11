@@ -166,7 +166,7 @@ describe("B-14: aprobar reclamación con una respuesta vieja en camino", () => {
     const hoja = screen.getByRole("dialog");
     fireEvent.click(within(hoja).getByText("Aprobar"));
     fireEvent.change(within(hoja).getByLabelText("Cantidad a abonar (pesos)"), { target: { value: "250.505" } });
-    expect(within(hoja).getByText("Máximo 2 decimales. Si son miles, usa coma: 250,505.00")).toHaveAttribute("role", "status");
+    expect(within(hoja).getByText("Máximo 2 decimales. Si es una cantidad de miles, usa coma: 1,500.00. Revisa la cantidad antes de continuar")).toHaveAttribute("role", "status");
     expect(within(hoja).getByText("Aprobar", { selector: "button" })).toBeDisabled();
   });
 });

@@ -11,14 +11,16 @@ describe("avisoMonto: por qué no sirve el monto escrito", () => {
     expect(avisoMonto(t)).toBeNull();
   });
 
-  // Careo del anexo del 09-dic (P4; Claude Y-11, ChatGPT): la coma se sugiere solo cuando parece de miles, con su número.
+  // Careo del anexo del 10-dic (Q1, ChatGPT Z-01): si parece de miles, ejemplo fijo; nunca se propone el número escrito.
   it.each([
     ["1.500", "1,500.00"],
     ["1.999", "1,999.00"],
     ["250.505", "250,505.00"],
     ["1.500.000", "1,500,000.00"],
-  ])("'%s' parece de miles: sugiere %s", (t, sugerido) => {
-    expect(avisoMonto(t)).toBe(`Máximo 2 decimales. Si son miles, usa coma: ${sugerido}`);
+  ])("'%s' parece de miles: ejemplo fijo, sin proponer %s", (t, interpretado) => {
+    const aviso = avisoMonto(t);
+    expect(aviso).toBe("Máximo 2 decimales. Si es una cantidad de miles, usa coma: 1,500.00. Revisa la cantidad antes de continuar");
+    if (interpretado !== "1,500.00") expect(aviso).not.toContain(interpretado);
   });
 
   it.each(["12.3456", "1,500.505", "0.125", "1500.505"])("'%s' no parece de miles: solo el máximo de 2 decimales", (t) => {
@@ -55,6 +57,6 @@ describe("AvisoMonto", () => {
     rerender(<AvisoMonto id="m-aviso" texto="1.999" />);
     const aviso = screen.getByRole("status");
     expect(aviso).toBe(vacia);
-    expect(aviso).toHaveTextContent("Máximo 2 decimales. Si son miles, usa coma: 1,999.00");
+    expect(aviso).toHaveTextContent("Máximo 2 decimales. Si es una cantidad de miles, usa coma: 1,500.00. Revisa la cantidad antes de continuar");
   });
 });

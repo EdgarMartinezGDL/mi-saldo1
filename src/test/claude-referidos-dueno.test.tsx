@@ -71,10 +71,10 @@ describe("Recomienda y gana: configuración", () => {
     fireEvent.click(await screen.findByText("Editar", {}, { timeout: 5000 }));
     fireEvent.click(screen.getByRole("switch"));
     fireEvent.change(screen.getByLabelText("Compra mínima del cliente nuevo (pesos)"), { target: { value: "200.505" } });
-    expect(screen.getByText("Compra mínima: Máximo 2 decimales. Si son miles, usa coma: 200,505.00")).toBeInTheDocument();
+    expect(screen.getByText("Compra mínima: Máximo 2 decimales. Si es una cantidad de miles, usa coma: 1,500.00. Revisa la cantidad antes de continuar")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Compra mínima del cliente nuevo (pesos)"), { target: { value: "200.50" } });
     fireEvent.change(screen.getByLabelText("Monto del premio en pesos"), { target: { value: "1.500" } });
-    expect(screen.getByText("Premio: Máximo 2 decimales. Si son miles, usa coma: 1,500.00")).toBeInTheDocument();
+    expect(screen.getByText("Premio: Máximo 2 decimales. Si es una cantidad de miles, usa coma: 1,500.00. Revisa la cantidad antes de continuar")).toBeInTheDocument();
   });
 
   it("P2 (careo del 09-dic): compra mínima y premio aceptan la coma de miles", async () => {

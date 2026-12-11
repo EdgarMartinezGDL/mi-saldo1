@@ -38,8 +38,9 @@ export const avisoMonto = (texto: string): string | null => {
   const t = texto.trim();
   if (!t || aCentavos(t) > 0) return null;
   if (centavosSinTope(t) > MONTO_MAXIMO_CENTAVOS) return "Máximo $1,000,000,000";
-  // P4 (Claude Y-11): suggest the thousands comma only when the dots look like thousands, with their own number.
-  if (/^[1-9]\d{0,2}(?:\.\d{3})+$/.test(t)) return `Máximo 2 decimales. Si son miles, usa coma: ${t.replace(/\./g, ",")}.00`;
+  // Q1 (ChatGPT Z-01): when the dots look like thousands, show a fixed example; never propose a reading of the typed number.
+  if (/^[1-9]\d{0,2}(?:\.\d{3})+$/.test(t))
+    return "Máximo 2 decimales. Si es una cantidad de miles, usa coma: 1,500.00. Revisa la cantidad antes de continuar";
   if (/\.\d{3,}$/.test(t)) return "Máximo 2 decimales, por ejemplo 250.50";
   return "Escribe un monto mayor que $0, por ejemplo 250.50 o 1,500";
 };
