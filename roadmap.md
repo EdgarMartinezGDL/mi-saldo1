@@ -343,3 +343,6 @@ Pendiente fuera de alcance: publicar y verificar con sesiones reales (el backend
 - [x] P4: `avisoMonto` sugiere la coma solo cuando el número parece de miles y con el número escrito ("Si son miles, usa coma: 1,500.00"); si no, "Máximo 2 decimales, por ejemplo 250.50"; tope "Máximo $1,000,000,000" (`aCentavos` lo rechaza, igual que el backend); `AvisoMonto` deja la región viva siempre montada (Claude Y-07, Y-10, Y-11).
 - [x] P5: la calculadora comprueba con reloj falso que un monto inválido no consulta (Claude Y-09).
 - Pruebas: 26 que fallaban antes (24 de P2/P4/P5 y 2 de P3).
+
+## Dependencia de build: Vite 8.1.7 (Claude, 2026-12-16; aprobado por el propietario)
+- [x] `vite` 8.1.6 → 8.1.7 en `package.json` y `bun.lock` (solo cambia esa entrada; el override `rolldown` 1.2.1 sigue igual): GHSA-p4f5-76q4-ffq7 (crítica, RCE del servidor de **desarrollo** expuesto en red; no llega al navegador). Excepción a la regla 2 aprobada por el propietario para este cambio. Sin cambios de pantalla.
