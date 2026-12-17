@@ -147,7 +147,7 @@
   --warning-icono: #a16207;
   --warning-etiqueta: #92400e;
   --esqueleto: #e2e8f0;
-  --warn: oklch(0.586 0.176 33);
+  --warn: oklch(0.57 0.176 33);
   --warn-foreground: oklch(0.99 0.004 174);
   --destructive: oklch(0.55 0.21 27);
   --destructive-texto: var(--destructive);

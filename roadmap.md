@@ -346,3 +346,6 @@ Pendiente fuera de alcance: publicar y verificar con sesiones reales (el backend
 
 ## Dependencia de build: Vite 8.1.7 (Claude, 2026-12-16; aprobado por el propietario)
 - [x] `vite` 8.1.6 → 8.1.7 en `package.json` y `bun.lock` (solo cambia esa entrada; el override `rolldown` 1.2.1 sigue igual): GHSA-p4f5-76q4-ffq7 (crítica, RCE del servidor de **desarrollo** expuesto en red; no llega al navegador). Excepción a la regla 2 aprobada por el propietario para este cambio. Sin cambios de pantalla.
+
+## Contraste del aviso de membresía, O-1 (Claude, 2026-12-17; aprobado por el propietario)
+- [x] `--warn` en tema claro de `oklch(0.586 0.176 33)` a `oklch(0.57 0.176 33)`: el aviso "Tu membresía venció…" / "Caja bloqueada…" del panel (`bg-warn` + `text-warn-foreground`) pasa de 4.43:1 a 4.72:1 (mínimo 4.5:1; lo marcó axe el 2026-12-16). Mismo croma y matiz; tema oscuro sin cambios. Prueba: `claude-o1-contraste` (calcula el contraste desde `styles.css`; fallaba antes).
