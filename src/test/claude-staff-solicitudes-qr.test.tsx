@@ -57,7 +57,7 @@ describe("QR-D3 pantalla de Staff", () => {
     casillas.slice(0, 3).forEach((c) => fireEvent.click(c));
     expect(screen.getByRole("button", { name: "Borrar seleccionadas (3)" })).toBeEnabled();
     expect(screen.queryByText(/a la vez/)).toBeNull();
-    fireEvent.click(casillas[3]);
+    fireEvent.click(casillas[3]!);
     expect(screen.getByRole("button", { name: "Borrar seleccionadas (4)" })).toBeDisabled();
     expect(screen.getByText("Máximo 3 a la vez. Desmarca algunas o usa «Borrar todas».")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Borrar todas" })).toBeEnabled();
