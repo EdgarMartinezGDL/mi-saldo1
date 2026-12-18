@@ -3,9 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PestanaSolicitudesQr } from "@/components/staff/solicitudes-qr";
 
 const m = vi.hoisted(() => ({ negocios: vi.fn(), detalle: vi.fn(), limpiar: vi.fn(), totp: vi.fn(), admin: true }));
+// O-2: el tope real es 200 (se comprueba abajo); aquí 3, para no marcar 201 casillas (tardaba 216 s).
 vi.mock("@/components/totp-provider", () => ({ useConTotp: () => m.totp }));
 vi.mock("@/components/staff/comun", async (o) => ({ ...await o<typeof import("@/components/staff/comun")>(), useNivelStaff: () => ({ nivel: m.admin ? "admin" : "soporte", esAdmin: m.admin }) }));
-vi.mock("@/lib/api/staff", async (o) => ({ ...await o<typeof import("@/lib/api/staff")>(), negociosSolicitudesQr: m.negocios, solicitudesQrNegocio: m.detalle, limpiarSolicitudesQr: m.limpiar }));
+vi.mock("@/lib/api/staff", async (o) => ({ ...await o<typeof import("@/lib/api/staff")>(), negociosSolicitudesQr: m.negocios, solicitudesQrNegocio: m.detalle, limpiarSolicitudesQr: m.limpiar, MAX_IDS_LIMPIEZA: 3 }));
 
 const sol = (id: string, tel: string) => ({ id, telefono: tel, nombre: "X", apellido_paterno: "Y", apellido_materno: null, correo: "f***@ejemplo.mx", creada_en: "2026-11-23T21:10:00Z", expira_en: "2026-11-24T21:10:00Z" });
 beforeEach(() => {
@@ -43,6 +44,23 @@ describe("QR-D3 pantalla de Staff", () => {
     await waitFor(() => expect(m.limpiar).toHaveBeenCalledWith("flor", { ids: ["b"], motivo: "Números en serie" }));
     expect(m.totp).toHaveBeenCalled();
     await waitFor(() => expect(m.detalle).toHaveBeenCalledTimes(2));
+  });
+  it("O-2: el tope de la pantalla es el del backend (200)", async () => {
+    const real = await vi.importActual<typeof import("@/lib/api/staff")>("@/lib/api/staff");
+    expect(real.MAX_IDS_LIMPIEZA).toBe(200);
+  });
+  it("O-2: arriba del tope no deja borrar las seleccionadas y avisa", async () => {
+    const varias = Array.from({ length: 4 }, (_, i) => sol(`s${i}`, `+52552000000${i}`));
+    m.detalle.mockResolvedValue({ negocio_id: "flor", nombre_comercial: "Florería", tope: 200, pendientes: 4, ultimo_aviso: null, por_hora: [], solicitudes: varias, siguiente: null });
+    await abrir();
+    const casillas = screen.getAllByRole("checkbox");
+    casillas.slice(0, 3).forEach((c) => fireEvent.click(c));
+    expect(screen.getByRole("button", { name: "Borrar seleccionadas (3)" })).toBeEnabled();
+    expect(screen.queryByText(/a la vez/)).toBeNull();
+    fireEvent.click(casillas[3]);
+    expect(screen.getByRole("button", { name: "Borrar seleccionadas (4)" })).toBeDisabled();
+    expect(screen.getByText("Máximo 3 a la vez. Desmarca algunas o usa «Borrar todas».")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Borrar todas" })).toBeEnabled();
   });
   it("borrar desde una hora manda todas + creadas_desde", async () => {
     await abrir();

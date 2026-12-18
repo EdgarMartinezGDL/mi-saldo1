@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { api, apiArchivo, ApiError, refrescar, setSesion, type Sesion } from "@/lib/api/client";
+import { api, apiArchivo, ApiError, onSesion, onSinConexion, refrescar, setSesion, type Sesion } from "@/lib/api/client";
 
 const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", ...headers } });
@@ -69,9 +69,62 @@ describe("refrescar()", () => {
     await refrescar();
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
-  it("un error del servidor (500) no cierra la sesión: devuelve null sin borrar nada", async () => {
-    fetchMock.mockResolvedValue(json(500, {}));
+  // P-9 (2026-12-17): solo un 401 termina la sesión. Con la BD saturada (503), el límite de
+  // renovaciones por IP (429, compartido por todo un Wi-Fi) o un 500, la sesión sigue viva en el
+  // servidor; antes la app quedaba "anónima" (setSesion(null) → /login) por un error de segundos.
+  it("401: termina la sesión", async () => {
+    const vistas: Array<Sesion | null> = [];
+    onSesion((s) => vistas.push(s));
+    fetchMock.mockResolvedValue(json(401, { codigo: "sin_sesion" }));
     await expect(refrescar()).resolves.toBeNull();
+    expect(vistas).toEqual([null]);
+  });
+  it("503 servicio_saturado: reintenta respetando Retry-After y conserva la sesión", async () => {
+    vi.useFakeTimers();
+    const vistas: Array<Sesion | null> = [];
+    onSesion((s) => vistas.push(s));
+    fetchMock.mockResolvedValueOnce(json(503, { codigo: "servicio_saturado" }, { "Retry-After": "2" }))
+      .mockResolvedValueOnce(json(200, sesion("t5")));
+    const r = refrescar();
+    await vi.advanceTimersByTimeAsync(3000);
+    await expect(r).resolves.toEqual(sesion("t5"));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(vistas).toEqual([sesion("t5")]);
+    vi.useRealTimers();
+  });
+  it("con sesión: 503 persistente, 429 o 500 la conservan y devuelven el error (con Retry-After)", async () => {
+    vi.useFakeTimers();
+    const vistas: Array<Sesion | null> = [];
+    onSesion((s) => vistas.push(s));
+    fetchMock.mockImplementation(async () => json(503, { codigo: "servicio_saturado" }, { "Retry-After": "1" }));
+    const r = refrescar().catch((e: unknown) => e);
+    await vi.advanceTimersByTimeAsync(10000);
+    expect(await r).toMatchObject({ status: 503, codigo: "servicio_saturado" });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    vi.useRealTimers();
+    fetchMock.mockReset(); fetchMock.mockResolvedValue(json(429, {}, { "Retry-After": "600" }));
+    expect(await refrescar().catch((e: unknown) => e)).toMatchObject({ status: 429, retryAfter: 600 });
+    fetchMock.mockReset(); fetchMock.mockResolvedValue(json(500, {}));
+    expect(await refrescar().catch((e: unknown) => e)).toMatchObject({ status: 500 });
+    expect(vistas).toEqual([]);
+    // El token sigue en uso: la siguiente petición lo manda.
+    fetchMock.mockReset(); fetchMock.mockResolvedValue(json(200, { ok: 1 }));
+    await api("/api/x");
+    expect(cabecera(0, "Authorization")).toBe("Bearer t1");
+  });
+  it("sin sesión (al cargar la página): un error transitorio muestra la pantalla de reintento, no /login", async () => {
+    setSesion(null);
+    const vistas: Array<Sesion | null> = [];
+    const sinConexion = vi.fn();
+    onSesion((s) => vistas.push(s));
+    onSinConexion(sinConexion);
+    for (const res of [json(429, {}), json(500, {}), new Response("<html>portal</html>", { status: 200, headers: { "Content-Type": "text/html" } })]) {
+      fetchMock.mockReset(); fetchMock.mockResolvedValue(res);
+      expect(await refrescar().catch((e: unknown) => e)).toMatchObject({ codigo: "sin_conexion" });
+    }
+    expect(sinConexion).toHaveBeenCalledTimes(3);
+    expect(vistas).toEqual([]);
+    onSinConexion(() => {});
   });
 });
 

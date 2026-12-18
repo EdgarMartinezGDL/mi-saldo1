@@ -445,5 +445,7 @@ export const negociosSolicitudesQr = (desplazamiento = 0) =>
     `/api/staff/registro/negocios${query({ limite: 50, ...(desplazamiento ? { desplazamiento } : {}) })}`);
 export const solicitudesQrNegocio = (negocioId: string, cursor?: { despues_de: string; despues_id: string } | null) =>
   api<SolicitudesQrNegocio>(`/api/staff/negocios/${encodeURIComponent(negocioId)}/solicitudes-registro${query({ limite: 50, ...(cursor ?? {}) })}`);
+/** O-2 (2026-12-17): ids por limpieza; igual al ArrayMaxSize del backend (cabe en el límite de 10 KB). */
+export const MAX_IDS_LIMPIEZA = 200;
 export const limpiarSolicitudesQr = (negocioId: string, body: { ids: string[]; motivo: string } | { todas: true; creadas_desde?: string; motivo: string }) =>
   api<{ borradas: number; pendientes: number }>(`/api/staff/negocios/${encodeURIComponent(negocioId)}/solicitudes-registro/limpieza`, { method: "POST", body });

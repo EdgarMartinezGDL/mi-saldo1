@@ -51,7 +51,9 @@ describe("P27 sesión rechazada y copia sin conexión", () => {
 
   it.each([500, 502, 503, 429])("conserva la copia si el refresco responde %s", async (status) => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({}, status)));
-    await expect(refrescar()).resolves.toBeNull();
+    // P-9 (2026-12-17): sin sesión en memoria, un error transitorio lleva a la pantalla de
+    // reintento (sin_conexion), ya no a "anónimo"; la copia se conserva igual.
+    await expect(refrescar()).rejects.toMatchObject({ codigo: "sin_conexion" });
     expect(leerCopia()?.nombre).toBe("Diego");
   });
 

@@ -6,7 +6,7 @@ import { useConTotp } from "@/components/totp-provider";
 import { Button } from "@/components/ui/button";
 import { instante, nombreCompleto, telefonoVisible } from "@/lib/api/formato";
 import {
-  limpiarSolicitudesQr, negociosSolicitudesQr, solicitudesQrNegocio,
+  limpiarSolicitudesQr, MAX_IDS_LIMPIEZA, negociosSolicitudesQr, solicitudesQrNegocio,
   type NegocioSolicitudesQr, type SolicitudesQrNegocio,
 } from "@/lib/api/staff";
 import { cn } from "@/lib/utils";
@@ -142,10 +142,13 @@ function DetalleSolicitudesQr({ negocioId, onVolver }: { negocioId: string; onVo
 
           {esAdmin && datos.solicitudes.length > 0 && (
             <div className="flex flex-wrap gap-2">
-              <Button variant="destructive" disabled={marcadas.size === 0} onClick={() => setBorrado({ tipo: "ids" })}>
+              <Button variant="destructive" disabled={marcadas.size === 0 || marcadas.size > MAX_IDS_LIMPIEZA} onClick={() => setBorrado({ tipo: "ids" })}>
                 Borrar seleccionadas ({marcadas.size})
               </Button>
               <Button variant="secondary" className="text-destructive" onClick={() => setBorrado({ tipo: "todas" })}>Borrar todas</Button>
+              {marcadas.size > MAX_IDS_LIMPIEZA && (
+                <p role="status" className="w-full text-sm text-destructive">Máximo {MAX_IDS_LIMPIEZA} a la vez. Desmarca algunas o usa «Borrar todas».</p>
+              )}
             </div>
           )}
 

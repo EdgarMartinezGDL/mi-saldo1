@@ -65,6 +65,28 @@ async function rawFetch(path: string, init: RequestInit, auth: boolean) {
   return fetch(path, { ...init, headers, credentials: "include" });
 }
 
+/** True only for a 503 whose JSON body carries codigo "servicio_saturado"; never consumes res. */
+async function esServicioSaturado(res: Response): Promise<boolean> {
+  if (res.status !== 503) return false;
+  try {
+    const cuerpo: unknown = await res.clone().json();
+    return (
+      typeof cuerpo === "object" &&
+      cuerpo !== null &&
+      (cuerpo as Record<string, unknown>)["codigo"] === "servicio_saturado"
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** Waits Retry-After (default 2 s, at most 5 s) plus a little jitter. */
+async function esperarReintento(res: Response) {
+  const ra = Number(res.headers.get("Retry-After"));
+  const segundos = Math.min(Number.isFinite(ra) && ra > 0 ? ra : 2, 5);
+  await new Promise((resolve) => setTimeout(resolve, segundos * 1000 + Math.random() * 500));
+}
+
 async function parse<T>(res: Response): Promise<T> {
   if (res.status === 204) return undefined as T;
   const text = await res.text();
@@ -94,18 +116,34 @@ export function refrescar(): Promise<Sesion | null> {
       connectionListener?.();
       return Promise.reject(new ApiError(0, { codigo: "sin_conexion" }));
     }
-    refreshing = rawFetch("/api/auth/refrescar", { method: "POST" }, false)
-      .then(async (res) => {
-        if (res.status === 401) return "rechazada" as const;
-        if (!res.ok) return null;
-        return (await res.json()) as Sesion;
-      })
-      .catch(() => {
+    // P-9 (2026-12-17): only a 401 ends the session. A transient error (503 with the DB busy,
+    // 429 from the per-IP refresh limit shared by a whole Wi-Fi, 500) keeps it: the 503 is
+    // retried like api() does; without a session in memory (page load) the retry screen shows.
+    const pedirRefresco = async () => {
+      let res: Response;
+      try {
+        res = await rawFetch("/api/auth/refrescar", { method: "POST" }, false);
+        for (let reintento = 0; reintento < 2 && (await esServicioSaturado(res)); reintento++) {
+          await esperarReintento(res);
+          res = await rawFetch("/api/auth/refrescar", { method: "POST" }, false);
+        }
+      } catch {
         connectionListener?.();
         throw new ApiError(0, { codigo: "sin_conexion" });
-      })
+      }
+      if (res.status === 401) return null;
+      try {
+        return await parse<Sesion>(res);
+      } catch (e) {
+        // Other errors, or a page that is not JSON (captive portal): keep a live session as is.
+        if (accessToken) throw e;
+        connectionListener?.();
+        throw new ApiError(0, { codigo: "sin_conexion" });
+      }
+    };
+    refreshing = pedirRefresco()
       .then((s) => {
-        if (s === "rechazada") {
+        if (!s) {
           sesionRechazada();
           return null;
         }
@@ -210,27 +248,10 @@ export async function api<T>(path: string, { method = "GET", body, auth = true }
     return res;
   };
 
-  /** True only for a 503 whose JSON body carries codigo "servicio_saturado"; never consumes res. */
-  const esServicioSaturado = async (res: Response): Promise<boolean> => {
-    if (res.status !== 503) return false;
-    try {
-      const cuerpo: unknown = await res.clone().json();
-      return (
-        typeof cuerpo === "object" &&
-        cuerpo !== null &&
-        (cuerpo as Record<string, unknown>)["codigo"] === "servicio_saturado"
-      );
-    } catch {
-      return false;
-    }
-  };
-
   let res = await pedir();
   // Up to 2 retries (3 attempts total) only for 503 servicio_saturado, reusing the exact same init.
   for (let reintento = 0; reintento < 2 && (await esServicioSaturado(res)); reintento++) {
-    const ra = Number(res.headers.get("Retry-After"));
-    const segundos = Math.min(Number.isFinite(ra) && ra > 0 ? ra : 2, 5);
-    await new Promise((resolve) => setTimeout(resolve, segundos * 1000 + Math.random() * 500));
+    await esperarReintento(res);
     res = await pedir();
   }
   return parse<T>(res);

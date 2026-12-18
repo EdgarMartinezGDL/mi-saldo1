@@ -349,3 +349,9 @@ Pendiente fuera de alcance: publicar y verificar con sesiones reales (el backend
 
 ## Contraste del aviso de membresía, O-1 (Claude, 2026-12-17; aprobado por el propietario)
 - [x] `--warn` en tema claro de `oklch(0.586 0.176 33)` a `oklch(0.57 0.176 33)`: el aviso "Tu membresía venció…" / "Caja bloqueada…" del panel (`bg-warn` + `text-warn-foreground`) pasa de 4.43:1 a 4.72:1 (mínimo 4.5:1; lo marcó axe el 2026-12-16). Mismo croma y matiz; tema oscuro sin cambios. Prueba: `claude-o1-contraste` (calcula el contraste desde `styles.css`; fallaba antes).
+
+## Sesión que no se pierde por un error transitorio, P-9 (Claude, 2026-12-17; aprobado por el propietario)
+- [x] `refrescar()`: solo un 401 termina la sesión. Con 503 `servicio_saturado` reintenta como `api()` (hasta 2 veces, `Retry-After` ≤ 5 s); con 429 (límite de renovaciones por IP, que comparte todo un Wi-Fi), 500 o una respuesta que no es JSON: si hay sesión en memoria la conserva y devuelve el error; al cargar la página muestra la pantalla de reintento ("Sin conexión") en vez de mandar a `/login`. El backend ya no borra la cookie con esos errores. Hallado en el barrido de axe a 768 px (429 de `/api/auth/refrescar` → `/login`). Pruebas: `claude-cliente-api` (+3 que fallaban antes; la de "500 devuelve null" cambia a propósito).
+
+## Tope de la limpieza de solicitudes QR, O-2 (Claude, 2026-12-17; aprobado por el propietario)
+- [x] Staff → Solicitudes QR: con más de 200 marcadas, "Borrar seleccionadas" se desactiva y avisa "Máximo 200 a la vez. Desmarca algunas o usa «Borrar todas»." (`MAX_IDS_LIMPIEZA` en `lib/api/staff.ts`, igual al backend). Antes, con ~230, el backend respondía 413 en inglés. Prueba: `claude-staff-solicitudes-qr` (+2).
