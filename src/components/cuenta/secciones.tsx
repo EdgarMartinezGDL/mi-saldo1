@@ -164,7 +164,7 @@ export function MisDatos() {
   return (
     <Tarjeta titulo="Mis datos">
       <dl className="mt-3 grid gap-2 text-base">
-        <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Correo</dt><dd className="truncate font-medium">{data?.correo ?? correoSinConfirmar ?? "Sin correo"}</dd></div>
+        <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Correo</dt><dd className="min-w-0 break-all text-right font-medium">{data?.correo ?? correoSinConfirmar ?? "Sin correo"}</dd></div>
       </dl>
       {correoSinConfirmar && <p className="mt-2 text-sm text-muted-foreground">Sin confirmar: recibe tus avisos, pero no sirve para recuperar tu acceso. Confírmalo con «Confirmar correo».</p>}
       <p className="mt-2 text-xs text-muted-foreground">Tu nombre lo corrige el negocio o soporte de Mi Saldo Vip.</p>

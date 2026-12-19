@@ -7,6 +7,7 @@ import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogTit
 import { aceptarAviso, perfil } from "@/lib/api/cliente";
 import { ApiError } from "@/lib/api/client";
 import { useConsentimiento } from "@/lib/api/privacidad";
+import { enfocarDialogo } from "@/lib/enfocar-dialogo";
 
 export function AvisoPendiente() {
   const { sesion, estado } = useAuth();
@@ -24,7 +25,7 @@ export function AvisoPendiente() {
   });
   if (!sesion || estado !== "autenticado") return null;
   return <AlertDialog open={datos.data?.aviso_privacidad?.requiere_aceptar === true}>
-    <AlertDialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto" onEscapeKeyDown={(e) => e.preventDefault()}>
+    <AlertDialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto" onEscapeKeyDown={(e) => e.preventDefault()} onOpenAutoFocus={enfocarDialogo}>
       <AlertDialogTitle>Actualizamos nuestro aviso de privacidad</AlertDialogTitle>
       <AlertDialogDescription asChild><div><AvisoPrivacidad valor={aviso} onChange={setAviso} onVersion={setVersion} /></div></AlertDialogDescription>
       {error && <Alerta>{error}</Alerta>}

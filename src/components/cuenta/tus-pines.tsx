@@ -8,6 +8,7 @@ import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, A
 import { ApiError } from "@/lib/api/client";
 import { guardarTelefonoPrellenado } from "@/lib/telefono-prellenado";
 import { textoIntentos } from "@/lib/plural";
+import { enfocarDialogo } from "@/lib/enfocar-dialogo";
 import { cambiarCodigos, verPinAcumulacion, verPinCanje, type PinCanjeConsultado } from "./cuenta-api";
 import { useError } from "./secciones";
 
@@ -101,7 +102,7 @@ export function TusPines({ telefono = "" }: { telefono?: string }) {
       if (r.estado === "sin_copia" || r.estado === "sin_codigo") setAviso(r.estado);
     }} cambiado={() => { setEstado(null); cerrar(); }} />}
     <AlertDialog open={aviso !== null} onOpenChange={(abierto) => { if (!abierto) setAviso(null); }}>
-      <AlertDialogContent>
+      <AlertDialogContent onOpenAutoFocus={enfocarDialogo}>
         <AlertDialogHeader>
           <AlertDialogTitle>{aviso === "sin_codigo" ? "Aún no tienes PIN de canje (4 dígitos)" : "No podemos mostrar tu PIN de canje (4 dígitos)"}</AlertDialogTitle>
           <AlertDialogDescription>
@@ -161,7 +162,7 @@ function DialogoPin({ modo, telefono, cerrar, vigente, completar, cambiado }: {
       else setError(e instanceof Error ? e.message : "No se pudo completar. Intenta otra vez.");
     } finally { if (vivo.current && actual === vigente()) setOcupado(false); }
   };
-  return <AlertDialog open onOpenChange={(abierto) => { if (!abierto) cerrar(); }}><AlertDialogContent>
+  return <AlertDialog open onOpenChange={(abierto) => { if (!abierto) cerrar(); }}><AlertDialogContent onOpenAutoFocus={enfocarDialogo}>
     <AlertDialogHeader><AlertDialogTitle>{esCambio ? "Cambiar PIN de canje (4 dígitos)" : "Para ver tu PIN de canje (4 dígitos), escribe tu PIN de acceso (6 dígitos)"}</AlertDialogTitle><AlertDialogDescription>Confirma tu identidad con tu PIN de acceso (6 dígitos).</AlertDialogDescription></AlertDialogHeader>
     <form onSubmit={(e) => { e.preventDefault(); void enviar(); }} className="grid min-w-0 gap-4">
       <label className="grid gap-2 font-medium">PIN de acceso (6 dígitos)<CampoPin etiquetaMostrar="PIN de acceso" autoComplete="current-password" inputMode="numeric" maxLength={6} value={pin} onChange={(e) => setPin(digitos(e.target.value, 6))} aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined} className="h-14 text-center font-mono text-xl tabular-nums" /></label>

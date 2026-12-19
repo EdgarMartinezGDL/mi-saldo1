@@ -347,3 +347,17 @@ describe("Notificaciones de este dispositivo", () => {
     await waitFor(() => expect(screen.getByRole("switch", { name: "Compras y canjes" })).toBeEnabled());
   });
 });
+
+// O-3 (2026-12-18): el <dd> del correo estaba en un flex sin min-w-0: "truncate" nunca recortaba y un
+// correo de ~26+ caracteres sacaba la pantalla Cuenta de 360 px (scroll horizontal). Ahora se parte.
+describe("Mis datos: correo largo (O-3)", () => {
+  it("el correo puede encogerse y partirse en lugar de salirse de la pantalla", async () => {
+    m.perfil.mockResolvedValue({ nombre: "Ana", correo: "nombre.apellido1985@hotmail.com", correo_sin_confirmar: null, telefono: "+525512345678" });
+    pintar(<MisDatos />);
+    const correo = await screen.findByText("nombre.apellido1985@hotmail.com");
+    expect(correo.tagName).toBe("DD");
+    expect(correo.className).toContain("min-w-0");
+    expect(correo.className).toContain("break-all");
+    expect(correo.className).not.toContain("truncate");
+  });
+});

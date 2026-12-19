@@ -2,9 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   ClientOnly,
   Outlet,
-  Link,
   createRootRouteWithContext,
-  useRouter,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -14,9 +12,8 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { MiSaldoProvider } from "@/components/misaldo-provider";
-import { AuthProvider, useAuth } from "@/components/auth-provider";
+import { AuthProvider } from "@/components/auth-provider";
 import { TotpProvider } from "@/components/totp-provider";
-import { roleHome } from "@/lib/rol-inicio";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { TecladoVisible } from "@/lib/teclado-visible";
@@ -41,27 +38,11 @@ function TarjetaEstado({ children }: { children: ReactNode }) {
   );
 }
 
-/** "Ir al inicio" that follows the real session: role home when signed in, /login otherwise. */
-function BotonInicio() {
-  const { estado, sesion } = useAuth();
-  if (estado === "comprobando") {
-    return (
-      <Button size="lg" disabled>
-        Cargando…
-      </Button>
-    );
-  }
-  const to = sesion ? roleHome(sesion.contexto.rol) : "/login";
-  return (
-    <Button size="lg" asChild>
-      <Link to={to}>Ir al inicio</Link>
-    </Button>
-  );
-}
-
-function ErrorComponent({ error, reset }: ErrorComponentProps) {
+// O-4 (2026-12-18): this screen renders INSTEAD of RootComponent, outside AuthProvider and the
+// app's providers. Both exits must work without them: a full reload (a chunk that failed after a
+// new deploy is only fetched again by a fresh page) and a plain link to /, which sends each role home.
+function ErrorComponent({ error }: ErrorComponentProps) {
   console.error(error);
-  const router = useRouter();
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
@@ -75,16 +56,12 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         Ocurrió un problema. Intenta recargar o vuelve al inicio.
       </p>
       <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-        <Button
-          size="lg"
-          onClick={() => {
-            router.invalidate();
-            reset();
-          }}
-        >
+        <Button size="lg" onClick={() => window.location.reload()}>
           Intentar de nuevo
         </Button>
-        <BotonInicio />
+        <Button size="lg" asChild>
+          <a href="/">Ir al inicio</a>
+        </Button>
       </div>
     </TarjetaEstado>
   );

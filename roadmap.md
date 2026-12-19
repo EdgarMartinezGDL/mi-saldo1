@@ -355,3 +355,12 @@ Pendiente fuera de alcance: publicar y verificar con sesiones reales (el backend
 
 ## Tope de la limpieza de solicitudes QR, O-2 (Claude, 2026-12-17; aprobado por el propietario)
 - [x] Staff → Solicitudes QR: con más de 200 marcadas, "Borrar seleccionadas" se desactiva y avisa "Máximo 200 a la vez. Desmarca algunas o usa «Borrar todas»." (`MAX_IDS_LIMPIEZA` en `lib/api/staff.ts`, igual al backend). Antes, con ~230, el backend respondía 413 en inglés. Prueba: `claude-staff-solicitudes-qr` (+2).
+
+## Pantalla de error con salida, O-4 (Claude, 2026-12-19; aprobado por el propietario)
+- [x] "Esta página no cargó" (`errorComponent` de la raíz) se pinta en lugar de `RootComponent`, fuera de `AuthProvider`: "Ir al inicio" se quedaba deshabilitado como "Cargando…" para siempre e "Intentar de nuevo" no volvía a pedir un fragmento cuyo `import()` falló tras una publicación. Ahora "Intentar de nuevo" recarga la página e "Ir al inicio" es un enlace normal a `/` (cada rol llega a su inicio; sin sesión, al login). Prueba: `claude-o4-error-raiz` (2, fallaban antes).
+
+## Foco dentro de los diálogos sin "Cancelar", O-5 (Claude, 2026-12-19; aprobado por el propietario)
+- [x] `AlertDialogContent` de Radix enfoca su `AlertDialogCancel`; sin ese botón no enfocaba nada y el teclado recorría lo de detrás. `lib/enfocar-dialogo.ts` (`onOpenAutoFocus`) lleva el foco al diálogo en el aviso de privacidad pendiente y los 2 diálogos de "Tus PIN". Prueba: `claude-o5-foco-dialogos` (2, fallaban antes).
+
+## Correo largo en Cuenta, O-3 (Claude, 2026-12-19; aprobado por el propietario)
+- [x] El correo de "Mis datos" tenía `truncate` sin `min-w-0` dentro de un `flex`: un correo de ~26+ caracteres sacaba la pantalla de 320–360 px. Ahora `min-w-0 break-all text-right` (se parte en dos renglones). Prueba: `claude-cuenta-secciones` (+1, fallaba antes).
