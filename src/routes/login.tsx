@@ -23,6 +23,7 @@ import { MarcaMiSaldo } from "@/components/marca";
 import { LOGO_CIRCULAR } from "@/lib/marca";
 import { sitioActual } from "@/lib/sitio";
 import { guardarTelefonoPrellenado, leerTelefonoPrellenado, olvidarTelefonoPrellenado } from "@/lib/telefono-prellenado";
+import { celularTecleado } from "@/lib/telefono-pegado";
 
 export const Route = createFileRoute("/login")({
   validateSearch: (s: Record<string, unknown>): { volver?: string } => {
@@ -152,7 +153,7 @@ function Login() {
             <div className="flex flex-col gap-2">
               <Label htmlFor="tel" className="text-lg font-medium">Teléfono (10 dígitos)</Label>
               <Input id="tel" inputMode="numeric" autoComplete="tel" placeholder="55 1234 5678" className="h-14 text-xl md:text-xl"
-                value={telefono} onChange={(e) => setTelefono(e.target.value.replace(/[^\d ]/g, ""))} />
+                value={telefono} onChange={(e) => setTelefono(celularTecleado(e.target.value, { espacios: true }))} />
             </div>
             <div className="flex flex-col gap-2">
               <Label htmlFor="pin" className="text-lg font-medium">PIN de acceso (6 dígitos)</Label>

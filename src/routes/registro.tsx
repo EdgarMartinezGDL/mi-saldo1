@@ -15,6 +15,7 @@ import { cambiarContexto, logout } from "@/lib/api/auth";
 import { useConsentimiento } from "@/lib/api/privacidad";
 import { leerCodigoRegistro, negocioRegistro, solicitarRegistro, unirmeNegocio, type RegistroSolicitado } from "@/lib/api/registro";
 import { guardarTelefonoPrellenado } from "@/lib/telefono-prellenado";
+import { celularTecleado } from "@/lib/telefono-pegado";
 
 export const Route = createFileRoute("/registro")({
   head: () => ({ meta: [
@@ -169,7 +170,7 @@ export function Registro() {
       </div>
       <div className="border-b border-border pb-3"><Button type="button" variant="secondary" className="min-h-12 h-auto w-full whitespace-normal py-3" onClick={() => iniciarSesion(datos.telefono.replace(/\D/g, ""))}>¿Ya tienes Mi Saldo Vip? Inicia sesión</Button></div>
       {([['nombre', 'Nombre', 'given-name'], ['apellido_paterno', 'Apellido paterno', 'family-name'], ['apellido_materno', 'Apellido materno (opcional)', 'additional-name']] as const).map(([key, label, autocomplete]) => <div key={key} className="flex flex-col gap-2"><Label htmlFor={key}>{label}</Label><Input id={key} name={key} required={key !== "apellido_materno"} maxLength={100} autoComplete={autocomplete} className="h-12 text-base md:text-base" value={datos[key]} onChange={(e) => cambiarDato(key, e.target.value)} /></div>)}
-      <div className="flex flex-col gap-2"><Label htmlFor="telefono">Tu celular (10 dígitos)</Label><Input id="telefono" name="telefono" inputMode="numeric" autoComplete="tel" placeholder="55 1234 5678" className="h-14 text-xl md:text-xl" value={datos.telefono} onChange={(e) => cambiarDato("telefono", e.target.value.replace(/[^\d ]/g, ""))} /></div>
+      <div className="flex flex-col gap-2"><Label htmlFor="telefono">Tu celular (10 dígitos)</Label><Input id="telefono" name="telefono" inputMode="numeric" autoComplete="tel" placeholder="55 1234 5678" className="h-14 text-xl md:text-xl" value={datos.telefono} onChange={(e) => cambiarDato("telefono", celularTecleado(e.target.value, { espacios: true }))} /></div>
       <fieldset className="min-w-0"><legend className="mb-2 font-medium">Tu cumpleaños</legend><div className="grid grid-cols-2 gap-3">
         {([['nacimiento_dia', 'Día'], ['nacimiento_mes', 'Mes']] as const).map(([key, label]) => <div key={key} className="flex min-w-0 flex-col gap-2"><Label htmlFor={key}>{label}</Label><select id={key} name={key} required value={datos[key]} onChange={(e) => cambiarDato(key, e.target.value)} className="h-12 w-full rounded-md border border-input bg-background px-3 text-base text-foreground focus-visible:outline-ring"><option value="">{label}</option>{key === "nacimiento_dia" ? Array.from({ length: 31 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>) : meses.map((mes, i) => <option key={mes} value={i + 1}>{mes}</option>)}</select></div>)}
       </div><p className="mt-2 text-sm text-muted-foreground">Solo día y mes, para tus promociones de cumpleaños</p></fieldset>

@@ -17,6 +17,7 @@ import { altaEmpleado, bajaEmpleado, empleados, reenviarInvitacion, type Emplead
 import { instante, nombreCompleto, telefonoVisible } from "@/lib/api/formato";
 import { useDesplazarAlAbrir } from "@/lib/use-desplazar";
 import { cn } from "@/lib/utils";
+import { celularTecleado } from "@/lib/telefono-pegado";
 
 export const Route = createFileRoute("/empleados")({
   validateSearch: validarBusquedaAsistente,
@@ -110,7 +111,7 @@ function Empleados() {
             <div className="mt-4 grid gap-4 sm:grid-cols-3">
               <div className="flex flex-col gap-2">
                 <Label htmlFor="tel">Teléfono (10 dígitos)</Label>
-                <Input id="tel" inputMode="numeric" className="h-12 font-mono" value={tel} onChange={(e) => setTel(e.target.value.replace(/\D/g, "").slice(0, 10))} />
+                <Input id="tel" inputMode="numeric" className="h-12 font-mono" value={tel} onChange={(e) => setTel(celularTecleado(e.target.value))} />
               </div>
               <div className="flex flex-col gap-2">
                 <Label htmlFor="nom">Nombre</Label>

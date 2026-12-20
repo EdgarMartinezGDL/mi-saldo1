@@ -29,6 +29,7 @@ import {
   type Siguiente,
   type TipoMovimiento,
 } from "@/lib/api/operacion";
+import { celularTecleado } from "@/lib/telefono-pegado";
 
 export const Route = createFileRoute("/negocio/movimientos")({
   validateSearch: (s: Record<string, unknown>): { telefono?: string } =>
@@ -187,7 +188,7 @@ function Movimientos() {
             </select>
           </label>
           <label className="flex flex-col gap-1 text-sm font-medium">Teléfono del cliente
-            <Input inputMode="numeric" placeholder="10 dígitos" className="h-12 text-base" value={tel} onChange={(e) => setTel(e.target.value.replace(/\D/g, "").slice(0, 10))} />
+            <Input inputMode="numeric" placeholder="10 dígitos" className="h-12 text-base" value={tel} onChange={(e) => setTel(celularTecleado(e.target.value))} />
           </label>
         </div>
         {(rangoMal || telMal) && <p className="mt-3 text-sm text-destructive">{rangoMal ?? "Escribe los 10 dígitos del teléfono."}</p>}

@@ -364,3 +364,6 @@ Pendiente fuera de alcance: publicar y verificar con sesiones reales (el backend
 
 ## Correo largo en Cuenta, O-3 (Claude, 2026-12-19; aprobado por el propietario)
 - [x] El correo de "Mis datos" tenía `truncate` sin `min-w-0` dentro de un `flex`: un correo de ~26+ caracteres sacaba la pantalla de 320–360 px. Ahora `min-w-0 break-all text-right` (se parte en dos renglones). Prueba: `claude-cuenta-secciones` (+1, fallaba antes).
+
+## Celular pegado con lada, O-7 (Claude, 2026-12-19; aprobado por el propietario)
+- [x] WhatsApp y el autocompletado traen el celular como "+52 33 1234 5678" (o "+52 1 33…"). Login, registro y activar decían "Escribe los 10 dígitos"; recuperar PIN, alta de empleado, el filtro de Movimientos y en Staff alta de negocio y de miembro lo cortaban a los primeros 10 ("5233123456", que el backend rechaza con "Revisa los datos del formulario"). `lib/telefono-pegado.ts` (`celularTecleado`) quita la lada del país (la de Staff si es otra) en esos 8 campos; lo tecleado no cambia. La caja usa su teclado y no se tocó. Pruebas: `claude-o7-telefono-pegado` (7) y `claude-recuperar-pantalla` (+1, fallaba antes).

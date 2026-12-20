@@ -17,6 +17,7 @@ import { fechaCorta, instante, telefonoVisible } from "@/lib/api/formato";
 import { altaNegocio, portafolios, type CuerpoAltaNegocio, type Modulo, type RespuestaAltaNegocio } from "@/lib/api/staff";
 import { errorStaff, SelectorZona } from "./comun";
 import { useDesplazarAlAbrir } from "@/lib/use-desplazar";
+import { celularTecleado } from "@/lib/telefono-pegado";
 
 const MSG: Record<string, string> = {
   telefono_invalido: "Revisa el teléfono del dueño.",
@@ -144,7 +145,7 @@ export function NuevoNegocio({ abierto, onAbierto, onCreado, onIrWhatsapp }: {
                 <Label htmlFor="nn-tel">Teléfono</Label>
                 <div className="flex gap-2">
                   <Input aria-label="Lada" className="h-11 w-20" value={lada} onChange={(e) => cambiar(setLada)("+" + e.target.value.replace(/\D/g, "").slice(0, 4))} />
-                  <Input id="nn-tel" inputMode="numeric" placeholder="55 1234 5678" className="h-11 flex-1" value={tel} onChange={(e) => setTel(e.target.value.replace(/\D/g, "").slice(0, 10))} />
+                  <Input id="nn-tel" inputMode="numeric" placeholder="55 1234 5678" className="h-11 flex-1" value={tel} onChange={(e) => setTel(celularTecleado(e.target.value, { lada }))} />
                 </div>
               </div>
               <Campo id="nn-nom" etiqueta="Nombre" valor={nombre} onChange={setNombre} max={100} />

@@ -14,6 +14,7 @@ import {
 import { cn } from "@/lib/utils";
 import { ConfirmarMotivo, errorStaff, NOTA_AUDITORIA, useNivelStaff } from "./comun";
 import { plural } from "@/lib/plural";
+import { celularTecleado } from "@/lib/telefono-pegado";
 
 const ALERTA_ADMINS = "Los demás admins recibirán una alerta de seguridad.";
 const MSG: Record<string, string> = {
@@ -138,7 +139,7 @@ function NuevoMiembro({ abierto, onAbierto, onCreado }: { abierto: boolean; onAb
             <Label htmlFor="nm-tel">Teléfono</Label>
             <div className="flex gap-2">
               <Input aria-label="Lada" className="h-10 w-20" value={lada} onChange={(e) => setLada("+" + e.target.value.replace(/\D/g, "").slice(0, 4))} />
-              <Input id="nm-tel" inputMode="numeric" className="h-10 flex-1" value={tel} onChange={(e) => setTel(e.target.value.replace(/\D/g, "").slice(0, 10))} />
+              <Input id="nm-tel" inputMode="numeric" className="h-10 flex-1" value={tel} onChange={(e) => setTel(celularTecleado(e.target.value, { lada }))} />
             </div>
           </div>
           <div className="flex flex-col gap-1.5"><Label htmlFor="nm-n">Nombre</Label><Input id="nm-n" maxLength={100} className="h-10" value={nombre} onChange={(e) => setNombre(e.target.value)} /></div>

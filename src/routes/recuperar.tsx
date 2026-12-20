@@ -14,6 +14,7 @@ import { completarRecuperacion, solicitarRecuperacion, verificarRecuperacion, ty
 import { useDesplazarAlAbrir } from "@/lib/use-desplazar";
 import { cn } from "@/lib/utils";
 import { leerTelefonoPrellenado, olvidarTelefonoPrellenado } from "@/lib/telefono-prellenado";
+import { celularTecleado } from "@/lib/telefono-pegado";
 
 export const Route = createFileRoute("/recuperar")({
   head: () => ({
@@ -132,7 +133,7 @@ function Recuperar() {
             <div className="flex flex-col gap-2">
               <Label htmlFor="tel">Teléfono (10 dígitos)</Label>
               <Input id="tel" inputMode="numeric" autoComplete="tel" placeholder="55 1234 5678" className="h-12 text-lg"
-                value={telefono} onChange={(e) => setTelefono(e.target.value.replace(/\D/g, "").slice(0, 10))} />
+                value={telefono} onChange={(e) => setTelefono(celularTecleado(e.target.value))} />
             </div>
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-2 text-sm font-medium">¿Por dónde te enviamos el código?</legend>

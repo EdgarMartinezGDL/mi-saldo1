@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiError, telefonoE164 } from "@/lib/api/client";
 import { solicitarCodigoActivacion, verificarCodigoActivacion, verificarEnlaceActivacion } from "@/lib/api/enlaces";
+import { celularTecleado } from "@/lib/telefono-pegado";
 
 export const Route = createFileRoute("/activar")({
   head: () => ({
@@ -104,7 +105,7 @@ function Solicitar({ onError, onListo }: { onError: (m: string | null) => void; 
       <div className="flex flex-col gap-2">
         <Label htmlFor="tel">Teléfono (10 dígitos)</Label>
         <Input id="tel" inputMode="numeric" autoComplete="tel" placeholder="55 1234 5678" className="h-12 text-lg"
-          value={tel} onChange={(e) => setTel(e.target.value.replace(/[^\d ]/g, ""))} />
+          value={tel} onChange={(e) => setTel(celularTecleado(e.target.value, { espacios: true }))} />
       </div>
       <Button type="submit" size="lg" disabled={cargando}>{cargando ? "Enviando…" : "Enviar código"}</Button>
     </form>

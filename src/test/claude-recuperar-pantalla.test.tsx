@@ -137,3 +137,12 @@ describe("Olvidé mi PIN de acceso", () => {
     expect(screen.getByLabelText("Teléfono (10 dígitos)")).toBeInTheDocument();
   });
 });
+
+// O-7 (2026-12-19): antes se cortaba a "5233123456" y el backend respondía 400 ("Revisa los datos del formulario").
+describe("Olvidé mi PIN: celular pegado con lada (O-7)", () => {
+  it("'+52 33 1234 5678' queda en los 10 dígitos y se pide con el número correcto", async () => {
+    render(<Pantalla />);
+    await pedirCodigo("+52 33 1234 5678");
+    expect((m.solicitar.mock.calls[0] ?? [])[0]).toBe("+523312345678");
+  });
+});
